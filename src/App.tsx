@@ -361,6 +361,34 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleOutsidePointer)
   }, [topMenuOpen])
 
+  async function importNFeXml(file: File): Promise<void> {
+    if (!file.name.toLowerCase().endsWith('.xml')) {
+      setToast({ type: 'error', text: 'Selecione um arquivo XML de NF-e.' })
+      return
+    }
+
+    try {
+      const xmlText = await file.text()
+      const xmlDoc = new DOMParser().parseFromString(xmlText, 'application/xml')
+      if (xmlDoc.querySelector('parsererror')) {
+        setToast({ type: 'error', text: 'O arquivo XML está inválido ou corrompido.' })
+        return
+      }
+
+      const chNFe = xmlDoc.getElementsByTagName('chNFe')[0]?.textContent?.trim()
+      const infNFeId = xmlDoc.getElementsByTagName('infNFe')[0]?.getAttribute('Id')?.replace(/^NFe/i, '')
+      const key = chNFe || infNFeId || ''
+      if (!/^\d{44}$/.test(key)) {
+        setToast({ type: 'error', text: 'Não foi encontrada uma chave de acesso válida de 44 dígitos no XML.' })
+        return
+      }
+
+      await addNoteFromRaw(key)
+    } catch {
+      setToast({ type: 'error', text: 'Não foi possível ler o arquivo XML.' })
+    }
+  }
+
   const addNoteFromRaw = useCallback(async (raw: string) => {
     const parsed = parseNFe(raw)
 
@@ -910,6 +938,19 @@ export default function App() {
                 >
                   Adicionar NF manualmente
                 </button>
+                <label className="btn secondary xml-import-button">
+                  Importar XML
+                  <input
+                    type="file"
+                    accept=".xml,text/xml,application/xml"
+                    hidden
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      if (file) void importNFeXml(file)
+                      event.currentTarget.value = ''
+                    }}
+                  />
+                </label>
               </div>
             </div>
 
