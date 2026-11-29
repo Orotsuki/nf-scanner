@@ -8,10 +8,21 @@ Testar um fluxo de importação de documentos e extração assistida de dados:
 
 1. Selecionar arquivo XML, PDF, JPG ou PNG.
 2. Priorizar leitura estruturada do XML da NF-e.
-3. Em PDF digital, tentar extrair texto antes de aplicar OCR.
-4. Em PDF escaneado ou imagem, aplicar OCR.
-5. Extrair os campos e apresentar uma tela de conferência/editável.
-6. Só cadastrar após confirmação do usuário.
+3. Em PDF digital, extrair texto incorporado usando PDF.js.
+4. Se o PDF não tiver texto útil, renderizar as páginas e aplicar OCR com Tesseract.js (português).
+5. Em imagem, aplicar OCR com Tesseract.js (português).
+6. Extrair campos e apresentar uma tela de conferência editável.
+7. Não cadastrar nem enviar dados nesta versão experimental.
+
+## Implementação atual
+
+- XML: leitura estruturada básica no navegador.
+- PDF digital: extração de texto; analisa até 5 páginas.
+- PDF escaneado: OCR de até 5 páginas, renderizadas para imagem.
+- JPG/PNG: OCR direto.
+- OCR em português; os arquivos de idioma podem ser baixados pelo mecanismo durante a primeira execução, portanto é necessária conexão à internet nessa etapa.
+- Campos extraídos são editáveis e permanecem somente na tela local.
+- A extração por texto/OCR usa heurísticas iniciais e deve ser validada com documentos reais variados; não é considerada confiável para cadastro automático.
 
 ## Isolamento
 
