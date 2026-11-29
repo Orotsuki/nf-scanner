@@ -13,7 +13,9 @@
     "@zxing/library": "0.23.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "@supabase/supabase-js": "^2.0.0"
+    "@supabase/supabase-js": "^2.0.0",
+    "pdfjs-dist": "^5.4.394",
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
