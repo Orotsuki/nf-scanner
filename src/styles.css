@@ -2866,3 +2866,33 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
+
+
+/* Importação de XML NF-e */
+.xml-import-button { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+
+/* XML import dropzone */
+.xml-import-button.active { border-color: #42a5f5; color: #78c4ff; }
+.xml-dropzone {
+  margin-top: 14px;
+  padding: 28px 18px;
+  border: 2px dashed #365675;
+  border-radius: 12px;
+  background: rgba(18, 42, 66, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  color: #c7d8e8;
+  transition: border-color .15s, background .15s;
+}
+.xml-dropzone.drag-active {
+  border-color: #42a5f5;
+  background: rgba(22, 135, 217, .16);
+}
+.xml-dropzone-icon { font-size: 28px; color: #5ab0f5; line-height: 1; }
+.xml-dropzone strong { color: #e4f1ff; }
+.xml-dropzone small { color: #7898b6; font-size: 12px; }
+.xml-browse-button { cursor: pointer; }

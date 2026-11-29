@@ -137,6 +137,8 @@ export default function App() {
   const [manualOpen, setManualOpen] = useState(() => isDesktopDevice())
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
+  const [xmlImportOpen, setXmlImportOpen] = useState(false)
+  const [xmlDragActive, setXmlDragActive] = useState(false)
   const [manualNoteNumber, setManualNoteNumber] = useState('')
   const [manualNoteCnpj, setManualNoteCnpj] = useState('')
   const [manualNoteSupplier, setManualNoteSupplier] = useState('')
@@ -361,7 +363,58 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleOutsidePointer)
   }, [topMenuOpen])
 
-  const addNoteFromRaw = useCallback(async (raw: string) => {
+  async function importNFeXml(file: File): Promise<void> {
+    if (!file.name.toLowerCase().endsWith('.xml')) {
+      setToast({ type: 'error', text: 'Selecione um arquivo XML de NF-e.' })
+      return
+    }
+
+    try {
+      const xmlText = await file.text()
+      const xmlDoc = new DOMParser().parseFromString(xmlText, 'application/xml')
+      if (xmlDoc.querySelector('parsererror')) {
+        setToast({ type: 'error', text: 'O arquivo XML está inválido ou corrompido.' })
+        return
+      }
+
+      const getText = (parent: Element | Document, localName: string): string => {
+        const element = Array.from(parent.getElementsByTagName('*')).find((item) => item.localName === localName)
+        return element?.textContent?.trim() || ''
+      }
+      const infNFe = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'infNFe')
+      const keyFromId = infNFe?.getAttribute('Id')?.replace(/^NFe/i, '') || ''
+      const keyFromProtocol = getText(xmlDoc, 'chNFe')
+      const key = keyFromProtocol || keyFromId
+      if (!/^\d{44}$/.test(key)) {
+        setToast({ type: 'error', text: 'Não foi encontrada uma chave de acesso válida de 44 dígitos no XML.' })
+        return
+      }
+
+      const ide = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ide')
+      const emit = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'emit')
+      const total = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ICMSTot')
+      const number = getText(ide || xmlDoc, 'nNF')
+      const cnpj = getText(emit || xmlDoc, 'CNPJ').replace(/\D/g, '')
+      const company = getText(emit || xmlDoc, 'xNome')
+      const amountText = getText(total || xmlDoc, 'vNF')
+      const amount = amountText ? Number(amountText.replace(',', '.')) : null
+      const nature = getText(ide || xmlDoc, 'natOp')
+      const issueDate = getText(ide || xmlDoc, 'dhEmi') || getText(ide || xmlDoc, 'dEmi')
+
+      await addNoteFromRaw(key, {
+        numeroNF: number,
+        cnpjEmitente: cnpj,
+        fornecedor: company,
+        valor: amount !== null && Number.isFinite(amount) ? amount : null,
+        naturezaOperacao: nature,
+        dataEmissao: issueDate,
+      })
+    } catch {
+      setToast({ type: 'error', text: 'Não foi possível ler o arquivo XML.' })
+    }
+  }
+
+  const addNoteFromRaw = useCallback(async (raw: string, xmlData?: { numeroNF?: string; cnpjEmitente?: string; fornecedor?: string; valor?: number | null; naturezaOperacao?: string; dataEmissao?: string }) => {
     const parsed = parseNFe(raw)
 
     if (!parsed) {
@@ -374,7 +427,7 @@ export default function App() {
       return
     }
 
-    let fornecedor = supplierMap[parsed.cnpjEmitente] ?? ''
+    let fornecedor = xmlData?.fornecedor?.trim() || supplierMap[parsed.cnpjEmitente] || ''
 
     if (!fornecedor && session && isSupabaseConfigured) {
       try {
@@ -395,10 +448,10 @@ export default function App() {
       ...parsed,
       id: crypto.randomUUID(),
       fornecedor,
-      valor: null,
+      valor: xmlData?.valor ?? null,
       dataCadastro: new Date().toISOString(),
       dataEnvio: null,
-      naturezaOperacao: 'Venda',
+      naturezaOperacao: xmlData?.naturezaOperacao?.trim() || 'Venda',
       syncPending: true,
     }
 
@@ -910,8 +963,57 @@ export default function App() {
                 >
                   Adicionar NF manualmente
                 </button>
+                <button
+                  className={`btn secondary xml-import-button ${xmlImportOpen ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => {
+                    setXmlImportOpen((open) => !open)
+                    setScannerOpen(false)
+                    setManualOpen(false)
+                  }}
+                >
+                  {xmlImportOpen ? 'Fechar importação XML' : 'Importar XML'}
+                </button>
               </div>
             </div>
+
+            {xmlImportOpen && (
+              <div
+                className={`xml-dropzone ${xmlDragActive ? 'drag-active' : ''}`}
+                onDragOver={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(true)
+                }}
+                onDragLeave={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(false)
+                }}
+                onDrop={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(false)
+                  const file = event.dataTransfer.files?.[0]
+                  if (file) void importNFeXml(file)
+                }}
+              >
+                <div className="xml-dropzone-icon">⇩</div>
+                <strong>Arraste e solte o arquivo XML da NF-e aqui</strong>
+                <span>ou</span>
+                <label className="btn secondary xml-browse-button">
+                  Selecionar arquivo XML
+                  <input
+                    type="file"
+                    accept=".xml,text/xml,application/xml"
+                    hidden
+                    onChange={(event) => {
+                      const file = event.target.files?.[0]
+                      if (file) void importNFeXml(file)
+                      event.currentTarget.value = ''
+                    }}
+                  />
+                </label>
+                <small>Somente arquivos XML de NF-e</small>
+              </div>
+            )}
 
             {scannerOpen && (
               <Scanner
