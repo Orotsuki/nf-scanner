@@ -223,12 +223,12 @@ async function processPdf(file: File) {
 }
 
 function parseDanfeCoordinateText(lines: string[], rawText: string, sourceMessage: string) {
-  const joined = lines.join('\\n')
-  const key = (joined.match(/\\b\\d{44}\\b/) || rawText.match(/\\b\\d{44}\\b/))?.[0] || ''
-  const cnpj = (joined.match(/\\b\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2}\\b/) || joined.match(/\\b\\d{14}\\b/))?.[0] || ''
-  const number = (joined.match(/(?:N[º°.]?\\s*|NÚMERO\\s*|NUMERO\\s*)\\s*([0-9]{1,12})/i) || joined.match(/(?:NF-e|DANFE)[^\\n]*?([0-9]{6,12})/i))?.[1] || ''
-  const date = (joined.match(/(?:DATA DA EMISSÃO|DATA DE EMISSÃO|EMISSÃO)\\s*[:|]?\\s*(\\d{2}\\/\\d{2}\\/\\d{4})/i) || joined.match(/\\b(\\d{2}\\/\\d{2}\\/\\d{4})\\b/))?.[1] || ''
-  const value = (joined.match(/(?:VALOR TOTAL DA NOTA|VALOR TOTAL|TOTAL DA NOTA)\\s*[:|]?\\s*(?:R\\$\\s*)?([0-9.]+,[0-9]{2})/i) || joined.match(/\\b([0-9.]+,[0-9]{2})\\b/))?.[1] || ''
+  const joined = lines.join('\n')
+  const key = (joined.match(/\b\d{44}\b/) || rawText.match(/\b\d{44}\b/))?.[0] || ''
+  const cnpj = (joined.match(/\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b/) || joined.match(/\b\d{14}\b/))?.[0] || ''
+  const number = (joined.match(/(?:N[º°.]?\s*|NÚMERO\s*|NUMERO\s*)\s*([0-9]{1,12})/i) || joined.match(/(?:NF-e|DANFE)[^\n]*?([0-9]{6,12})/i))?.[1] || ''
+  const date = (joined.match(/(?:DATA DA EMISSÃO|DATA DE EMISSÃO|EMISSÃO)\s*[:|]?\s*(\d{2}\/\d{2}\/\d{4})/i) || joined.match(/\b(\d{2}\/\d{2}\/\d{4})\b/))?.[1] || ''
+  const value = (joined.match(/(?:VALOR TOTAL DA NOTA|VALOR TOTAL|TOTAL DA NOTA)\s*[:|]?\s*(?:R\$\s*)?([0-9.]+,[0-9]{2})/i) || joined.match(/\b([0-9.]+,[0-9]{2})\b/))?.[1] || ''
   const nature = (lines.find(line => /NATUREZA DA OPERAÇÃO/i.test(line)) || '').split(/[|]/).slice(1).join(' ').trim()
   const issuerLineIndex = lines.findIndex(line => /IDENTIFICAÇÃO DO EMITENTE|EMITENTE/i.test(line))
   let company = ''
@@ -237,7 +237,7 @@ function parseDanfeCoordinateText(lines: string[], rawText: string, sourceMessag
     company = candidates.map(line=>line.replace(/[|]/g,' ').trim()).find(line=>line.length>=3) || ''
   }
   setField('chave', key)
-  setField('cnpj', cnpj.replace(/\\D/g,''))
+  setField('cnpj', cnpj.replace(/\D/g,''))
   setField('numero', number)
   setField('razao', company)
   setField('valor', value)
@@ -246,7 +246,6 @@ function parseDanfeCoordinateText(lines: string[], rawText: string, sourceMessag
   const count = Object.values(fields).filter(v=>v.trim()).length
   setStatus(`${sourceMessage} ${count} campo(s) identificado(s); revise os dados.`, count ? 'success' : 'warning')
 }
-
 async function processImage(file: File) {
   setStatus('Carregando mecanismo OCR em português…', 'warning')
   const worker = await createWorker('por')
