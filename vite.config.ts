@@ -7,4 +7,12 @@ export default defineConfig({
     host: true,
     port: 5173,
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: 'index.html',
+        ocrLab: 'ocr-lab.html',
+      },
+    },
+  },
 })
