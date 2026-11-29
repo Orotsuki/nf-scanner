@@ -2938,3 +2938,41 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 .table-wrap td:nth-child(5) .amount-input {
   flex: 1 1 auto;
 }
+
+/* Refinamento do controle de seleção em massa na tabela */
+.table-wrap { overflow: visible; }
+.selection-head { overflow: visible; z-index: 2; }
+.selection-control { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 28px; }
+.selection-control input[type="checkbox"] { width: 16px; height: 16px; flex: 0 0 16px; margin: 0; }
+.selection-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 0;
+  line-height: 1;
+  background: transparent;
+  color: #8fb0cc;
+  outline: none;
+  box-shadow: none;
+}
+.selection-menu-trigger:hover,
+.selection-menu-trigger[aria-expanded="true"] {
+  background: #183550;
+  border-color: #315779;
+  color: #cde7ff;
+}
+.selection-menu-trigger:focus-visible {
+  outline: 2px solid #4da3e6;
+  outline-offset: 2px;
+}
+.selection-menu {
+  z-index: 100;
+  top: calc(100% + 6px);
+  left: 0;
+}
+.selection-control { z-index: 101; }
