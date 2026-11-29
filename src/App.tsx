@@ -124,7 +124,6 @@ function exportNotesToXlsx(notes: NotaFiscal[]): void {
 }
 export default function App() {
   const [notes, setNotes] = useState<NotaFiscal[]>(() => loadNotes())
-  const [activePage, setActivePage] = useState<'main' | 'scanner' | 'key' | 'xml'>('main')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
@@ -821,11 +820,11 @@ export default function App() {
         {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
         <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Navegação principal">
           <div className="sidebar-header"><div><strong>NF Scanner</strong><small>Navegação</small></div><button className="icon-btn sidebar-close" type="button" onClick={() => setSidebarOpen(false)}>×</button></div>
-          <button className="sidebar-item" onClick={() => { setActivePage('main'); setSidebarOpen(false) }}><span className="sidebar-icon">⌂</span><span><strong>Menu principal</strong><small>Lista e controle das notas</small></span></button>
+          <button className="sidebar-item" onClick={() => { setEntryModal(null); setSidebarOpen(false) }}><span className="sidebar-icon">⌂</span><span><strong>Menu principal</strong><small>Lista e controle das notas</small></span></button>
           <div className="sidebar-section-label">Entrada de NF-e</div>
-          <button className="sidebar-item" onClick={() => { setActivePage('scanner'); setSidebarOpen(false) }}><span className="sidebar-icon">▣</span><span><strong>Abrir câmera</strong><small>Leitura por código ou QR</small></span></button>
-          <button className="sidebar-item" onClick={() => { setActivePage('key'); setSidebarOpen(false) }}><span className="sidebar-icon">⌨</span><span><strong>Digitar chave</strong><small>Entrada pela chave de acesso</small></span></button>
-          <button className="sidebar-item" onClick={() => { setActivePage('xml'); setSidebarOpen(false) }}><span className="sidebar-icon">⇩</span><span><strong>Importar XML</strong><small>Importação de arquivo NF-e</small></span></button>
+          <button className="sidebar-item" onClick={() => { setEntryModal('scanner'); setSidebarOpen(false) }}><span className="sidebar-icon">▣</span><span><strong>Abrir câmera</strong><small>Leitura por código ou QR</small></span></button>
+          <button className="sidebar-item" onClick={() => { setEntryModal('key'); setSidebarOpen(false) }}><span className="sidebar-icon">⌨</span><span><strong>Digitar chave</strong><small>Entrada pela chave de acesso</small></span></button>
+          <button className="sidebar-item" onClick={() => { setEntryModal('xml'); setSidebarOpen(false) }}><span className="sidebar-icon">⇩</span><span><strong>Importar XML</strong><small>Importação de arquivo NF-e</small></span></button>
           <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setManualNoteOpen(true) }}><span className="sidebar-icon">＋</span><span><strong>Adicionar manualmente</strong><small>Cadastro sem chave</small></span></button>
           <div className="sidebar-section-label">Sistema</div>
           <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setDashboardOpen(true) }}><span className="sidebar-icon">▥</span><span><strong>Dashboard</strong><small>Resumo de notas</small></span></button>
