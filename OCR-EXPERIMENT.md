@@ -17,7 +17,7 @@ Testar um fluxo de importação de documentos e extração assistida de dados:
 ## Implementação atual
 
 - XML: leitura estruturada básica no navegador.
-- PDF digital: extração de texto; analisa até 5 páginas.
+- PDF digital: extração de texto com agrupamento por coordenadas visuais (linhas/Y e ordem X), para preservar a estrutura do DANFE; analisa até 5 páginas. Parser de campos ainda heurístico e em avaliação.
 - PDF escaneado: OCR de até 5 páginas, renderizadas para imagem.
 - JPG/PNG: OCR direto.
 - OCR em português; os arquivos de idioma podem ser baixados pelo mecanismo durante a primeira execução, portanto é necessária conexão à internet nessa etapa.
