@@ -3102,3 +3102,29 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 .entry-modal-key { margin-top: 0; }
 .entry-action-modal .xml-dropzone { margin-top: 8px; }
 .entry-action-modal .scanner-container, .entry-action-modal .scanner { max-width: 100%; }
+
+/* Correções finais: modais acima de elementos sticky e cantos da tabela */
+.modal-backdrop {
+  z-index: 1000 !important;
+}
+.table-wrap {
+  border-radius: 14px !important;
+  overflow: clip !important;
+  isolation: isolate;
+}
+.table-wrap table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+}
+.table-wrap thead tr:first-child th:first-child {
+  border-top-left-radius: 13px;
+}
+.table-wrap thead tr:first-child th:last-child {
+  border-top-right-radius: 13px;
+}
+.table-wrap tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 13px;
+}
+.table-wrap tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 13px;
+}
