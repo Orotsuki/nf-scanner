@@ -3096,3 +3096,9 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   .content { padding-left: 8px !important; padding-right: 8px !important; }
 }
 
+
+/* Popups individuais das funções de entrada de NF-e, com dimensões do modal manual */
+.entry-action-modal { width: min(760px, calc(100vw - 32px)); }
+.entry-modal-key { margin-top: 0; }
+.entry-action-modal .xml-dropzone { margin-top: 8px; }
+.entry-action-modal .scanner-container, .entry-action-modal .scanner { max-width: 100%; }
