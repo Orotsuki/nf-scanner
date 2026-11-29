@@ -484,9 +484,8 @@ export default function App() {
     }
 
     setManualValue('')
-    // No desktop, mantém a entrada manual aberta para o próximo cadastro.
-    // Assim é possível lançar várias NFs em sequência sem reabrir o campo.
-    if (!isDesktopDevice()) setManualOpen(false)
+    // Mantém o comportamento de feedback após o cadastro; os popups de entrada
+    // controlam seu próprio fechamento no componente que os abriu.
 
     if ('vibrate' in navigator) navigator.vibrate?.(70)
     playBeep()
