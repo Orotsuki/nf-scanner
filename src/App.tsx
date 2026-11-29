@@ -137,6 +137,8 @@ export default function App() {
   const [manualOpen, setManualOpen] = useState(() => isDesktopDevice())
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
+  const [xmlImportOpen, setXmlImportOpen] = useState(false)
+  const [xmlDragActive, setXmlDragActive] = useState(false)
   const [manualNoteNumber, setManualNoteNumber] = useState('')
   const [manualNoteCnpj, setManualNoteCnpj] = useState('')
   const [manualNoteSupplier, setManualNoteSupplier] = useState('')
@@ -938,8 +940,43 @@ export default function App() {
                 >
                   Adicionar NF manualmente
                 </button>
-                <label className="btn secondary xml-import-button">
-                  Importar XML
+                <button
+                  className={`btn secondary xml-import-button ${xmlImportOpen ? 'active' : ''}`}
+                  type="button"
+                  onClick={() => {
+                    setXmlImportOpen((open) => !open)
+                    setScannerOpen(false)
+                    setManualOpen(false)
+                  }}
+                >
+                  {xmlImportOpen ? 'Fechar importação XML' : 'Importar XML'}
+                </button>
+              </div>
+            </div>
+
+            {xmlImportOpen && (
+              <div
+                className={`xml-dropzone ${xmlDragActive ? 'drag-active' : ''}`}
+                onDragOver={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(true)
+                }}
+                onDragLeave={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(false)
+                }}
+                onDrop={(event) => {
+                  event.preventDefault()
+                  setXmlDragActive(false)
+                  const file = event.dataTransfer.files?.[0]
+                  if (file) void importNFeXml(file)
+                }}
+              >
+                <div className="xml-dropzone-icon">⇩</div>
+                <strong>Arraste e solte o arquivo XML da NF-e aqui</strong>
+                <span>ou</span>
+                <label className="btn secondary xml-browse-button">
+                  Selecionar arquivo XML
                   <input
                     type="file"
                     accept=".xml,text/xml,application/xml"
@@ -951,8 +988,9 @@ export default function App() {
                     }}
                   />
                 </label>
+                <small>Somente arquivos XML de NF-e</small>
               </div>
-            </div>
+            )}
 
             {scannerOpen && (
               <Scanner
