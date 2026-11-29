@@ -2866,3 +2866,7 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
+
+
+/* Importação de XML NF-e */
+.xml-import-button { display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
