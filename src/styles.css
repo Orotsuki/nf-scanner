@@ -2976,3 +2976,53 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   left: 0;
 }
 .selection-control { z-index: 101; }
+
+/* Correção estrutural: largura real da tabela e campos editáveis */
+.table-wrap table {
+  width: 100%;
+  min-width: 1280px;
+  table-layout: fixed;
+}
+.table-wrap th:nth-child(1), .table-wrap td:nth-child(1) { width: 4%; }
+.table-wrap th:nth-child(2), .table-wrap td:nth-child(2) { width: 9%; }
+.table-wrap th:nth-child(3), .table-wrap td:nth-child(3) { width: 12%; }
+.table-wrap th:nth-child(4), .table-wrap td:nth-child(4) { width: 16%; }
+.table-wrap th:nth-child(5), .table-wrap td:nth-child(5) { width: 10%; }
+.table-wrap th:nth-child(6), .table-wrap td:nth-child(6) { width: 12%; }
+.table-wrap th:nth-child(7), .table-wrap td:nth-child(7) { width: 12%; }
+.table-wrap th:nth-child(8), .table-wrap td:nth-child(8) { width: 14%; }
+.table-wrap th:nth-child(9), .table-wrap td:nth-child(9) { width: 11%; }
+
+/* Não cortar dropdown nem controles do cabeçalho */
+.table-wrap th { overflow: visible !important; }
+.table-wrap .selection-head { position: sticky; z-index: 60 !important; overflow: visible !important; }
+.table-wrap .selection-control { position: relative; z-index: 61; }
+.table-wrap .selection-menu { position: absolute; z-index: 9999 !important; top: calc(100% + 6px); left: 0; }
+.table-wrap .selection-menu-trigger {
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 5px !important;
+  border: 1px solid transparent !important;
+  width: 26px; height: 26px; padding: 0;
+}
+.table-wrap .selection-menu-trigger:focus,
+.table-wrap .selection-menu-trigger:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #315779 !important;
+}
+.table-wrap .selection-menu-trigger:hover { background: #183550; border-color: #315779 !important; }
+
+/* Inputs não devem extrapolar as células, inclusive Natureza da operação */
+.table-wrap td:nth-child(4) input,
+.table-wrap td:nth-child(5) input,
+.table-wrap td:nth-child(8) select {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+.table-wrap td:nth-child(5) .amount-field { width: 100%; min-width: 0; }
+.table-wrap td:nth-child(5) .amount-input { min-width: 0; flex: 1 1 0; }
+.table-wrap td:nth-child(8) select { padding-left: 7px; padding-right: 20px; }
