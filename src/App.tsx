@@ -1920,7 +1920,7 @@ function AuthScreen() {
           </button>
         </div>
       </div>
-    </section>
+    </div>
   )
 }
 
