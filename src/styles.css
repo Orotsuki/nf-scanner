@@ -3067,3 +3067,31 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
     table-layout: auto;
   }
 }
+
+/* Remove o contêiner escuro externo dos painéis principais e amplia o layout */
+.content {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 14px 12px 32px !important;
+}
+.scanner-panel, .list-panel {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.scanner-panel {
+  padding: 8px 4px 14px !important;
+}
+.list-panel {
+  padding: 0 4px !important;
+  margin-top: 12px;
+}
+.hero-grid {
+  display: block !important;
+  width: 100% !important;
+}
+@media (min-width: 1400px) {
+  .content { padding-left: 8px !important; padding-right: 8px !important; }
+}
