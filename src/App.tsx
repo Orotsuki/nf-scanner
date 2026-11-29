@@ -1341,10 +1341,7 @@ function DashboardModal({
 
   return (
     <section className="system-page-view dashboard-page">
-      <div
-        className="dashboard-modal dashboard-modal-expanded"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div className="dashboard-modal dashboard-modal-expanded">
         <div className="user-management-header">
           <div>
             <h2>Dashboard</h2>
@@ -1459,9 +1456,9 @@ function DashboardModal({
               {showAllSuppliers ? 'Mostrar top 10' : `Ver todos (${supplierSummary.length})`}
             </button>
           )}
-        </section>
+        </section> 
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -1583,10 +1580,7 @@ function SupplierManagement({
 
   return (
     <section className="system-page-view supplier-page">
-      <div
-        className="user-management supplier-management"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div className="user-management supplier-management">
         <div className="user-management-header">
           <div>
             <h2>Fornecedores</h2>
@@ -1640,9 +1634,9 @@ function SupplierManagement({
             />
           ))}
           {!filtered.length && <div className="user-empty">Nenhum fornecedor encontrado.</div>}
-        </div>
+        </div> 
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -2038,10 +2032,7 @@ function UserManagement({
 
   return (
     <section className="system-page-view users-page">
-      <div
-        className="user-management"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div className="user-management">
         <div className="user-management-header">
           <div>
             <h2>Gestão de usuários</h2>
@@ -2141,9 +2132,9 @@ function UserManagement({
           {!loading && !users.length && (
             <div className="user-empty">Nenhum usuário encontrado.</div>
           )}
-        </div>
+        </div> 
       </div>
-    </div>
+    </section>
   )
 }
 
