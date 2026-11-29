@@ -133,8 +133,8 @@ function exportNotesToXlsx(notes: NotaFiscal[]): void {
 }
 export default function App() {
   const [notes, setNotes] = useState<NotaFiscal[]>(() => loadNotes())
-  const [scannerOpen, setScannerOpen] = useState(() => !isDesktopDevice())
-  const [manualOpen, setManualOpen] = useState(() => isDesktopDevice())
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [manualOpen, setManualOpen] = useState(false)
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
   const [entryModalOpen, setEntryModalOpen] = useState(false)
