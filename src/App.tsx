@@ -143,7 +143,6 @@ export default function App() {
   const [userManagementOpen, setUserManagementOpen] = useState(false)
   const [dashboardOpen, setDashboardOpen] = useState(false)
   const [supplierManagementOpen, setSupplierManagementOpen] = useState(false)
-  const [topMenuOpen, setTopMenuOpen] = useState(false)
   const [selectedNoteIds, setSelectedNoteIds] = useState<Set<string>>(new Set())
   const [selectionMenuOpen, setSelectionMenuOpen] = useState(false)
   const lastSelectedNoteId = useRef<string | null>(null)
@@ -151,7 +150,6 @@ export default function App() {
   const [recentNoteId, setRecentNoteId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [notesPage, setNotesPage] = useState(1)
-  const topMenuRef = useRef<HTMLDivElement>(null)
   const selectionMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -338,19 +336,6 @@ export default function App() {
       cancelled = true
     }
   }, [notes, session?.user.id, supplierMap])
-
-  useEffect(() => {
-    if (!topMenuOpen) return
-
-    function handleOutsidePointer(event: MouseEvent): void {
-      if (!topMenuRef.current?.contains(event.target as Node)) {
-        setTopMenuOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handleOutsidePointer)
-    return () => document.removeEventListener('mousedown', handleOutsidePointer)
-  }, [topMenuOpen])
 
   async function importNFeXml(file: File): Promise<void> {
     if (!file.name.toLowerCase().endsWith('.xml')) {
