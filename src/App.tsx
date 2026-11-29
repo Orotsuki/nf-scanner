@@ -811,7 +811,7 @@ export default function App() {
           <div className="sidebar-section-label">Sistema</div>
           <button className="sidebar-item" onClick={() => { setActivePage('dashboard'); setSidebarOpen(false) }}><span className="sidebar-icon">▥</span><span><strong>Dashboard</strong><small>Resumo de notas</small></span></button>
           <button className="sidebar-item" onClick={() => { setActivePage('suppliers'); setSidebarOpen(false) }}><span className="sidebar-icon">▤</span><span><strong>Fornecedores</strong><small>Cadastro e consulta</small></span></button>
-          {isAdmin && <button className="sidebar-item" onClick={() => { setActivePage('users'); setSidebarOpen(false) }}><span className="sidebar-icon">⚙</span><span><strong>Gestão de usuários</strong><small>Configuração de acesso</small></span></button>}}
+          {isAdmin && <button className="sidebar-item" onClick={() => { setActivePage('users'); setSidebarOpen(false) }}><span className="sidebar-icon">⚙</span><span><strong>Gestão de usuários</strong><small>Configuração de acesso</small></span></button>}
           <div className="sidebar-footer"><div className="sidebar-user"><strong>{username}</strong><small>{isAdmin ? 'Administrador' : 'Usuário'}</small></div><button className="sidebar-signout" onClick={() => { setSidebarOpen(false); void handleSignOut() }}>Sair</button></div>
         </aside>
       </header>
