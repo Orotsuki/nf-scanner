@@ -124,7 +124,8 @@ function exportNotesToXlsx(notes: NotaFiscal[]): void {
 }
 export default function App() {
   const [notes, setNotes] = useState<NotaFiscal[]>(() => loadNotes())
-  const [entryModal, setEntryModal] = useState<'scanner' | 'key' | 'xml' | null>(null)
+  const [activePage, setActivePage] = useState<'main' | 'scanner' | 'key' | 'xml'>('main')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
   const [xmlDragActive, setXmlDragActive] = useState(false)
@@ -814,102 +815,24 @@ export default function App() {
             </div>
           )}
         </div>
-        {topMenuOpen && (
-          <button
-            type="button"
-            className="top-menu-backdrop"
-            aria-label="Fechar menu"
-            onClick={() => setTopMenuOpen(false)}
-          />
-        )}
         <div className="top-actions">
-          {session && (
-            <div className="top-menu-wrap" ref={topMenuRef}>
-              <button
-                className="icon-btn menu-trigger"
-                onClick={() => setTopMenuOpen((value) => !value)}
-                aria-label="Abrir menu"
-                aria-expanded={topMenuOpen}
-                title="Menu"
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-
-              {topMenuOpen && (
-                <div className="top-menu" role="menu">
-                  <div className="top-menu-user">
-                    <div className="top-menu-user-info">
-                      <strong>{username}</strong>
-                      <span>{isAdmin ? 'Administrador' : 'Usuário'}</span>
-                    </div>
-
-                    <button
-                      className="top-menu-signout"
-                      type="button"
-                      onClick={() => {
-                        setTopMenuOpen(false)
-                        void handleSignOut()
-                      }}
-                    >
-                      SAIR
-                    </button>
-                  </div>
-
-                  {isAdmin && (
-                    <button
-                      className="top-menu-item"
-                      type="button"
-                      onClick={() => {
-                        setTopMenuOpen(false)
-                        setUserManagementOpen(true)
-                      }}
-                    >
-                      <span className="top-menu-icon">⚙</span>
-                      <span>
-                        <strong>Gestão de usuários</strong>
-                        <small>Adicionar, remover e redefinir senhas</small>
-                      </span>
-                    </button>
-                  )}
-
-                  <button
-                    className="top-menu-item"
-                    type="button"
-                    onClick={() => {
-                      setTopMenuOpen(false)
-                      setDashboardOpen(true)
-                    }}
-                  >
-                    <span className="top-menu-icon">▥</span>
-                    <span>
-                      <strong>Dashboard</strong>
-                      <small>Resumo das notas cadastradas</small>
-                    </span>
-                  </button>
-
-                  <button
-                    className="top-menu-item"
-                    type="button"
-                    onClick={() => {
-                      setTopMenuOpen(false)
-                      setSupplierManagementOpen(true)
-                    }}
-                  >
-                    <span className="top-menu-icon">▤</span>
-                    <span>
-                      <strong>Fornecedores</strong>
-                      <small>Consultar e atualizar cadastros</small>
-                    </span>
-                  </button>
-
-
-                </div>
-              )}
-            </div>
-          )}
+          {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
         </div>
+        {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
+        <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Navegação principal">
+          <div className="sidebar-header"><div><strong>NF Scanner</strong><small>Navegação</small></div><button className="icon-btn sidebar-close" type="button" onClick={() => setSidebarOpen(false)}>×</button></div>
+          <button className="sidebar-item" onClick={() => { setActivePage('main'); setSidebarOpen(false) }}><span className="sidebar-icon">⌂</span><span><strong>Menu principal</strong><small>Lista e controle das notas</small></span></button>
+          <div className="sidebar-section-label">Entrada de NF-e</div>
+          <button className="sidebar-item" onClick={() => { setActivePage('scanner'); setSidebarOpen(false) }}><span className="sidebar-icon">▣</span><span><strong>Abrir câmera</strong><small>Leitura por código ou QR</small></span></button>
+          <button className="sidebar-item" onClick={() => { setActivePage('key'); setSidebarOpen(false) }}><span className="sidebar-icon">⌨</span><span><strong>Digitar chave</strong><small>Entrada pela chave de acesso</small></span></button>
+          <button className="sidebar-item" onClick={() => { setActivePage('xml'); setSidebarOpen(false) }}><span className="sidebar-icon">⇩</span><span><strong>Importar XML</strong><small>Importação de arquivo NF-e</small></span></button>
+          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setManualNoteOpen(true) }}><span className="sidebar-icon">＋</span><span><strong>Adicionar manualmente</strong><small>Cadastro sem chave</small></span></button>
+          <div className="sidebar-section-label">Sistema</div>
+          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setDashboardOpen(true) }}><span className="sidebar-icon">▥</span><span><strong>Dashboard</strong><small>Resumo de notas</small></span></button>
+          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setSupplierManagementOpen(true) }}><span className="sidebar-icon">▤</span><span><strong>Fornecedores</strong><small>Cadastro e consulta</small></span></button>
+          {isAdmin && <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setUserManagementOpen(true) }}><span className="sidebar-icon">⚙</span><span><strong>Gestão de usuários</strong><small>Configuração de acesso</small></span></button>}
+          <div className="sidebar-footer"><div className="sidebar-user"><strong>{username}</strong><small>{isAdmin ? 'Administrador' : 'Usuário'}</small></div><button className="sidebar-signout" onClick={() => { setSidebarOpen(false); void handleSignOut() }}>Sair</button></div>
+        </aside>
       </header>
 
       <main className="content">
