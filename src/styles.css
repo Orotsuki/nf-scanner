@@ -3158,3 +3158,15 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 .system-page-view .modal-close { flex:0 0 auto; }
 .dark-theme .system-page-view .dashboard-modal, .dark-theme .system-page-view .user-management { background:linear-gradient(145deg,#0b1c30,#0a192a); border-color:#214365; }
 @media(max-width:700px){ .system-page-view { padding:12px; } .system-page-view .dashboard-modal,.system-page-view .user-management { padding:14px; } }
+
+
+/* Position the hamburger immediately before the NF Scanner logo */
+.topbar .brand { order:0 !important; gap:12px; }
+.topbar .brand .sidebar-trigger {
+  order:0 !important;
+  flex:0 0 38px;
+  margin:0 2px 0 0 !important;
+}
+.topbar .brand .brand-logo { order:1; flex:0 0 auto; }
+.topbar .brand > div { order:2; }
+.topbar .brand .sync-badge { order:3; }
