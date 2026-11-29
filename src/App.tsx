@@ -377,21 +377,44 @@ export default function App() {
         return
       }
 
-      const chNFe = xmlDoc.getElementsByTagName('chNFe')[0]?.textContent?.trim()
-      const infNFeId = xmlDoc.getElementsByTagName('infNFe')[0]?.getAttribute('Id')?.replace(/^NFe/i, '')
-      const key = chNFe || infNFeId || ''
+      const getText = (parent: Element | Document, localName: string): string => {
+        const element = Array.from(parent.getElementsByTagName('*')).find((item) => item.localName === localName)
+        return element?.textContent?.trim() || ''
+      }
+      const infNFe = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'infNFe')
+      const keyFromId = infNFe?.getAttribute('Id')?.replace(/^NFe/i, '') || ''
+      const keyFromProtocol = getText(xmlDoc, 'chNFe')
+      const key = keyFromProtocol || keyFromId
       if (!/^\d{44}$/.test(key)) {
         setToast({ type: 'error', text: 'Não foi encontrada uma chave de acesso válida de 44 dígitos no XML.' })
         return
       }
 
-      await addNoteFromRaw(key)
+      const ide = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ide')
+      const emit = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'emit')
+      const total = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ICMSTot')
+      const number = getText(ide || xmlDoc, 'nNF')
+      const cnpj = getText(emit || xmlDoc, 'CNPJ').replace(/\D/g, '')
+      const company = getText(emit || xmlDoc, 'xNome')
+      const amountText = getText(total || xmlDoc, 'vNF')
+      const amount = amountText ? Number(amountText.replace(',', '.')) : null
+      const nature = getText(ide || xmlDoc, 'natOp')
+      const issueDate = getText(ide || xmlDoc, 'dhEmi') || getText(ide || xmlDoc, 'dEmi')
+
+      await addNoteFromRaw(key, {
+        numeroNF: number,
+        cnpjEmitente: cnpj,
+        fornecedor: company,
+        valor: amount !== null && Number.isFinite(amount) ? amount : null,
+        naturezaOperacao: nature,
+        dataEmissao: issueDate,
+      })
     } catch {
       setToast({ type: 'error', text: 'Não foi possível ler o arquivo XML.' })
     }
   }
 
-  const addNoteFromRaw = useCallback(async (raw: string) => {
+  const addNoteFromRaw = useCallback(async (raw: string, xmlData?: { numeroNF?: string; cnpjEmitente?: string; fornecedor?: string; valor?: number | null; naturezaOperacao?: string; dataEmissao?: string }) => {
     const parsed = parseNFe(raw)
 
     if (!parsed) {
@@ -404,7 +427,7 @@ export default function App() {
       return
     }
 
-    let fornecedor = supplierMap[parsed.cnpjEmitente] ?? ''
+    let fornecedor = xmlData?.fornecedor?.trim() || supplierMap[parsed.cnpjEmitente] || ''
 
     if (!fornecedor && session && isSupabaseConfigured) {
       try {
@@ -425,10 +448,10 @@ export default function App() {
       ...parsed,
       id: crypto.randomUUID(),
       fornecedor,
-      valor: null,
+      valor: xmlData?.valor ?? null,
       dataCadastro: new Date().toISOString(),
       dataEnvio: null,
-      naturezaOperacao: 'Venda',
+      naturezaOperacao: xmlData?.naturezaOperacao?.trim() || 'Venda',
       syncPending: true,
     }
 
