@@ -1361,12 +1361,7 @@ function DashboardModal({
   const visibleSuppliers = showAllSuppliers ? supplierSummary : supplierSummary.slice(0, 10)
 
   return (
-    <div
-      className="modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
+    <section className="system-page-view dashboard-page">
       <div
         className="dashboard-modal dashboard-modal-expanded"
         onMouseDown={(event) => event.stopPropagation()}
@@ -1608,12 +1603,7 @@ function SupplierManagement({
   }
 
   return (
-    <div
-      className="modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
+    <section className="system-page-view supplier-page">
       <div
         className="user-management supplier-management"
         onMouseDown={(event) => event.stopPropagation()}
@@ -1957,7 +1947,7 @@ function AuthScreen() {
           </button>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -2068,12 +2058,7 @@ function UserManagement({
   }
 
   return (
-    <div
-      className="modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose()
-      }}
-    >
+    <section className="system-page-view users-page">
       <div
         className="user-management"
         onMouseDown={(event) => event.stopPropagation()}
