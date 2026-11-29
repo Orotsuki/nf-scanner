@@ -133,11 +133,9 @@ function exportNotesToXlsx(notes: NotaFiscal[]): void {
 }
 export default function App() {
   const [notes, setNotes] = useState<NotaFiscal[]>(() => loadNotes())
-  const [scannerOpen, setScannerOpen] = useState(() => !isDesktopDevice())
-  const [manualOpen, setManualOpen] = useState(() => isDesktopDevice())
+  const [entryModal, setEntryModal] = useState<'scanner' | 'key' | 'xml' | null>(null)
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
-  const [xmlImportOpen, setXmlImportOpen] = useState(false)
   const [xmlDragActive, setXmlDragActive] = useState(false)
   const [manualNoteNumber, setManualNoteNumber] = useState('')
   const [manualNoteCnpj, setManualNoteCnpj] = useState('')
@@ -933,23 +931,10 @@ export default function App() {
                 <p>Use a câmera para ler o código de barras ou QR Code.</p>
               </div>
               <div className="camera-actions">
-                <button
-                  className="btn secondary"
-                  onClick={() => {
-                    const nextOpen = !scannerOpen
-                    setScannerOpen(nextOpen)
-                    if (nextOpen) setManualOpen(false)
-                  }}
-                >
-                  {scannerOpen ? 'Fechar câmera' : 'Abrir câmera'}
+                <button className="btn secondary" type="button" onClick={() => setEntryModal('scanner')}>
+                  Abrir câmera
                 </button>
-                <button
-                  className="btn secondary"
-                  onClick={() => {
-                    setManualOpen(true)
-                    setScannerOpen(false)
-                  }}
-                >
+                <button className="btn secondary" type="button" onClick={() => setEntryModal('key')}>
                   Digitar chave de acesso
                 </button>
                 <button
@@ -957,91 +942,89 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setManualNoteOpen(true)
-                    setScannerOpen(false)
-                    setManualOpen(false)
                   }}
                 >
                   Adicionar NF manualmente
                 </button>
-                <button
-                  className={`btn secondary xml-import-button ${xmlImportOpen ? 'active' : ''}`}
-                  type="button"
-                  onClick={() => {
-                    setXmlImportOpen((open) => !open)
-                    setScannerOpen(false)
-                    setManualOpen(false)
-                  }}
-                >
-                  {xmlImportOpen ? 'Fechar importação XML' : 'Importar XML'}
+                <button className="btn secondary xml-import-button" type="button" onClick={() => setEntryModal('xml')}>
+                  Importar XML
                 </button>
               </div>
             </div>
 
-            {xmlImportOpen && (
-              <div
-                className={`xml-dropzone ${xmlDragActive ? 'drag-active' : ''}`}
-                onDragOver={(event) => {
+          </div>
+        </section>
+
+        {entryModal && (
+          <div className="modal-backdrop" onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setEntryModal(null)
+          }}>
+            <div className="user-management manual-note-modal entry-action-modal" role="dialog" aria-modal="true" onMouseDown={(event) => event.stopPropagation()}>
+              <div className="user-management-header">
+                <div>
+                  <h2>{entryModal === 'scanner' ? 'Abrir câmera' : entryModal === 'key' ? 'Digitar chave de acesso' : 'Importar XML'}</h2>
+                  <p>{entryModal === 'scanner' ? 'Use a câmera para ler o código de barras ou QR Code da NF-e.' : entryModal === 'key' ? 'Digite ou cole a chave de acesso da NF-e.' : 'Importe o XML da NF-e para cadastrar os dados automaticamente.'}</p>
+                </div>
+                <button className="icon-btn modal-close" type="button" onClick={() => setEntryModal(null)} aria-label="Fechar">×</button>
+              </div>
+
+              {entryModal === 'scanner' && (
+                <Scanner enabled={true} onDetected={(raw) => {
+                  void addNoteFromRaw(raw)
+                  setEntryModal(null)
+                }} />
+              )}
+
+              {entryModal === 'key' && (
+                <div className="manual-box entry-modal-key">
+                  <label htmlFor="manual-key-modal">Chave de acesso</label>
+                  <div className="manual-row">
+                    <input id="manual-key-modal" inputMode="numeric" autoComplete="off" value={manualValue} maxLength={54} onChange={(event) => setManualValue(event.target.value)} placeholder="Digite ou cole a chave de 44 dígitos ou 50 posições" />
+                    <button className="btn primary" type="button" onClick={() => {
+                      void addNoteFromRaw(manualValue)
+                      setEntryModal(null)
+                    }}>Adicionar</button>
+                  </div>
+                  <div className="field-help">Também aceita chave com espaços ou formatação.</div>
+                </div>
+              )}
+
+              {entryModal === 'xml' && (
+                <div className={`xml-dropzone ${xmlDragActive ? 'drag-active' : ''}`} onDragOver={(event) => {
                   event.preventDefault()
                   setXmlDragActive(true)
-                }}
-                onDragLeave={(event) => {
+                }} onDragLeave={(event) => {
                   event.preventDefault()
                   setXmlDragActive(false)
-                }}
-                onDrop={(event) => {
+                }} onDrop={(event) => {
                   event.preventDefault()
                   setXmlDragActive(false)
                   const file = event.dataTransfer.files?.[0]
-                  if (file) void importNFeXml(file)
-                }}
-              >
-                <div className="xml-dropzone-icon">⇩</div>
-                <strong>Arraste e solte o arquivo XML da NF-e aqui</strong>
-                <span>ou</span>
-                <label className="btn secondary xml-browse-button">
-                  Selecionar arquivo XML
-                  <input
-                    type="file"
-                    accept=".xml,text/xml,application/xml"
-                    hidden
-                    onChange={(event) => {
+                  if (file) {
+                    void importNFeXml(file)
+                    setEntryModal(null)
+                  }
+                }}>
+                  <div className="xml-dropzone-icon">⇩</div>
+                  <strong>Arraste e solte o arquivo XML da NF-e aqui</strong>
+                  <span>ou</span>
+                  <label className="btn secondary xml-browse-button">
+                    Selecionar arquivo XML
+                    <input type="file" accept=".xml,text/xml,application/xml" hidden onChange={(event) => {
                       const file = event.target.files?.[0]
-                      if (file) void importNFeXml(file)
+                      if (file) {
+                        void importNFeXml(file)
+                        setEntryModal(null)
+                      }
                       event.currentTarget.value = ''
-                    }}
-                  />
-                </label>
-                <small>Somente arquivos XML de NF-e</small>
-              </div>
-            )}
-
-            {scannerOpen && (
-              <Scanner
-                enabled={scannerOpen}
-                onDetected={addNoteFromRaw}
-              />
-            )}
-
-            {manualOpen && (
-              <div className="manual-box">
-                <label htmlFor="manual-key">Chave de acesso</label>
-                <div className="manual-row">
-                  <input
-                    id="manual-key"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={manualValue}
-                    maxLength={54}
-                    onChange={(event) => setManualValue(event.target.value)}
-                    placeholder="Digite ou cole a chave de 44 dígitos ou 50 posições"
-                  />
-                  <button className="btn primary" onClick={() => void addNoteFromRaw(manualValue)}>Adicionar</button>
+                    }} />
+                  </label>
+                  <small>Somente arquivos XML de NF-e</small>
                 </div>
-                <div className="field-help">Também aceita chave com espaços ou formatação.</div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </section>
+        )}
 
         {manualNoteOpen && (
           <div className="modal-backdrop" onMouseDown={(event) => {
