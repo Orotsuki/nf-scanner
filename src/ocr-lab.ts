@@ -1,4 +1,8 @@
 import './ocr-lab.css'
+import * as pdfjsLib from 'pdfjs-dist'
+import { createWorker } from 'tesseract.js'
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
 
 type ExtractedFields = {
   numero: string
@@ -24,7 +28,7 @@ root.innerHTML = `
     <section class="lab-intro">
       <div class="eyebrow">EXPERIMENTO OCR</div>
       <h1>Importar nota fiscal</h1>
-      <p>Selecione um XML, PDF ou imagem. Nesta primeira etapa, o XML já é interpretado localmente; PDF e imagem ficam preparados para a próxima fase de OCR.</p>
+      <p>Importe XML, PDF ou imagem. XML é interpretado diretamente; PDF tenta extrair texto antes de recorrer ao OCR; imagens e PDFs digitalizados são processados por OCR local no navegador.</p>
     </section>
     <section class="upload-card">
       <label class="drop-zone" id="drop-zone" for="file-input">
@@ -124,24 +128,26 @@ async function processFile(file: File) {
     setStatus('Arquivo acima do limite de 20 MB.', 'error')
     return
   }
+  fields = { ...blank }
+  root.querySelectorAll<HTMLInputElement>('[data-field]').forEach(input => input.value = '')
   currentFile = file
   root.querySelector('#file-name')!.textContent = file.name
   root.querySelector('#file-meta')!.textContent = `${file.type || 'arquivo'} · ${(file.size / 1024 / 1024).toFixed(2)} MB`
   fileRow.hidden = false
   dropZone.hidden = true
 
-  if (/\.xml$/i.test(file.name) || file.type.includes('xml')) {
-    setStatus('Lendo XML localmente…')
-    try {
-      const text = await file.text()
-      parseNFeXml(text)
-    } catch {
-      setStatus('Não foi possível ler o XML. Verifique se o arquivo está válido.', 'error')
+  try {
+    if (/\.xml$/i.test(file.name) || file.type.includes('xml')) {
+      setStatus('Lendo XML localmente…')
+      parseNFeXml(await file.text())
+    } else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      await processPdf(file)
+    } else {
+      await processImage(file)
     }
-  } else if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
-    setStatus('PDF selecionado. A extração de texto/OCR será implementada na próxima etapa.', 'warning')
-  } else {
-    setStatus('Imagem selecionada. O mecanismo OCR será implementado na próxima etapa.', 'warning')
+  } catch (err) {
+    console.error(err)
+    setStatus('Falha no processamento. Tente outro arquivo ou verifique se ele está íntegro.', 'error')
   }
 }
 
@@ -163,6 +169,79 @@ function parseNFeXml(xmlText: string) {
   setField('natureza', get('natOp'))
   const populated = Object.values(fields).filter(v => v.trim()).length
   setStatus(`XML processado. ${populated} campo(s) preenchido(s); confira os dados antes de prosseguir.`, 'success')
+}
+
+async function processPdf(file: File) {
+  setStatus('Lendo texto incorporado no PDF…')
+  const data = new Uint8Array(await file.arrayBuffer())
+  const pdf = await pdfjsLib.getDocument({ data }).promise
+  let text = ''
+  const pageCount = Math.min(pdf.numPages, 5)
+  for (let i = 1; i <= pageCount; i++) {
+    const page = await pdf.getPage(i)
+    const content = await page.getTextContent()
+    text += content.items.map(item => 'str' in item ? item.str : '').join(' ') + '\n'
+  }
+  if (text.replace(/\s/g, '').length > 80) {
+    parseDocumentText(text, `Texto extraído de PDF (${pageCount} página(s) analisada(s)).`)
+    return
+  }
+  setStatus('PDF sem texto útil. Iniciando OCR das páginas…', 'warning')
+  const worker = await createWorker('por')
+  try {
+    let ocrText = ''
+    for (let i = 1; i <= pageCount; i++) {
+      setStatus(`OCR do PDF: página ${i} de ${pageCount}…`, 'warning')
+      const page = await pdf.getPage(i)
+      const viewport = page.getViewport({ scale: 1.8 })
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.ceil(viewport.width)
+      canvas.height = Math.ceil(viewport.height)
+      const ctx = canvas.getContext('2d')
+      if (!ctx) continue
+      await page.render({ canvas, canvasContext: ctx, viewport } as any).promise
+      const result = await worker.recognize(canvas)
+      ocrText += result.data.text + '\n'
+      canvas.width = 0; canvas.height = 0
+    }
+    parseDocumentText(ocrText, `OCR aplicado em ${pageCount} página(s) do PDF.`)
+  } finally {
+    await worker.terminate()
+  }
+}
+
+async function processImage(file: File) {
+  setStatus('Carregando mecanismo OCR em português…', 'warning')
+  const worker = await createWorker('por')
+  try {
+    setStatus('Reconhecendo texto da imagem…', 'warning')
+    const result = await worker.recognize(file)
+    parseDocumentText(result.data.text, 'OCR aplicado à imagem.')
+  } finally {
+    await worker.terminate()
+  }
+}
+
+function parseDocumentText(text: string, sourceMessage: string) {
+  const normalized = text.replace(/\r/g, '\n')
+  const keyMatch = normalized.match(/(?:\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4})|\b\d{44}\b/)
+  const cnpjMatch = normalized.match(/\b\d{2}[.\s]?\d{3}[.\s]?\d{3}[\/\s]?\d{4}[-\s]?\d{2}\b/)
+  const numberMatch = normalized.match(/(?:N[úu]mero\s*(?:da\s*)?NF(?:-e)?|N[úu]mero\s*[:#]?|NF-e\s*[:#]?)\s*([0-9]{1,12})/i)
+  const valueMatch = normalized.match(/(?:Valor\s*(?:total\s*)?(?:da\s*nota)?|Total\s*(?:da\s*NF)?|VALOR TOTAL)\s*[:R$\s]*([0-9.]+,[0-9]{2})/i)
+  const dateMatch = normalized.match(/(?:Data\s*(?:de\s*)?emiss[aã]o|Emiss[aã]o|Data\s*[:])\s*[:\s]*(\d{2}[\/.-]\d{2}[\/.-]\d{4})/i)
+  const companyMatch = normalized.match(/(?:RAZ[ÃA]O\s*SOCIAL|NOME\s*\/\s*RAZ[ÃA]O\s*SOCIAL|EMITENTE)\s*[:\n]?\s*([^\n]{3,100})/i)
+  const natureMatch = normalized.match(/(?:NATUREZA\s*DA\s*OPERA[ÇC][ÃA]O)\s*[:\n]?\s*([^\n]{3,100})/i)
+  const clean = (v?: string) => (v || '').replace(/\s+/g, ' ').trim()
+  const key = keyMatch?.[0]?.replace(/\D/g, '') || ''
+  setField('chave', key)
+  setField('cnpj', cnpjMatch?.[0]?.replace(/\D/g, '') || '')
+  setField('numero', clean(numberMatch?.[1]))
+  setField('razao', clean(companyMatch?.[1]))
+  setField('valor', clean(valueMatch?.[1]))
+  setField('emissao', clean(dateMatch?.[1]))
+  setField('natureza', clean(natureMatch?.[1]))
+  const count = Object.values(fields).filter(v => v.trim()).length
+  setStatus(`${sourceMessage} ${count} campo(s) identificado(s); revise e corrija manualmente.`, count ? 'success' : 'warning')
 }
 
 void currentFile
