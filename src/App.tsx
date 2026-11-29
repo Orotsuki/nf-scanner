@@ -125,6 +125,7 @@ function exportNotesToXlsx(notes: NotaFiscal[]): void {
 export default function App() {
   const [notes, setNotes] = useState<NotaFiscal[]>(() => loadNotes())
   const [entryModal, setEntryModal] = useState<'scanner' | 'key' | 'xml' | null>(null)
+  const [activePage, setActivePage] = useState<'main' | 'dashboard' | 'suppliers' | 'users'>('main')
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [manualValue, setManualValue] = useState('')
   const [manualNoteOpen, setManualNoteOpen] = useState(false)
@@ -782,6 +783,9 @@ export default function App() {
   return (
     <div className="app-shell dark-theme">
       <header className="topbar">
+        <div className="top-actions">
+          {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
+        </div>
         <div className="brand">
           <img
             className="brand-logo"
@@ -800,27 +804,19 @@ export default function App() {
             </div>
           )}
         </div>
-        <div className="top-actions">
-          {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
-        </div>
         {sidebarOpen && <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
         <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Navegação principal">
           <div className="sidebar-header"><div><strong>NF Scanner</strong><small>Navegação</small></div><button className="icon-btn sidebar-close" type="button" onClick={() => setSidebarOpen(false)}>×</button></div>
-          <button className="sidebar-item" onClick={() => { setEntryModal(null); setSidebarOpen(false) }}><span className="sidebar-icon">⌂</span><span><strong>Menu principal</strong><small>Lista e controle das notas</small></span></button>
-          <div className="sidebar-section-label">Entrada de NF-e</div>
-          <button className="sidebar-item" onClick={() => { setEntryModal('scanner'); setSidebarOpen(false) }}><span className="sidebar-icon">▣</span><span><strong>Abrir câmera</strong><small>Leitura por código ou QR</small></span></button>
-          <button className="sidebar-item" onClick={() => { setEntryModal('key'); setSidebarOpen(false) }}><span className="sidebar-icon">⌨</span><span><strong>Digitar chave</strong><small>Entrada pela chave de acesso</small></span></button>
-          <button className="sidebar-item" onClick={() => { setEntryModal('xml'); setSidebarOpen(false) }}><span className="sidebar-icon">⇩</span><span><strong>Importar XML</strong><small>Importação de arquivo NF-e</small></span></button>
-          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setManualNoteOpen(true) }}><span className="sidebar-icon">＋</span><span><strong>Adicionar manualmente</strong><small>Cadastro sem chave</small></span></button>
+          <button className="sidebar-item" onClick={() => { setActivePage('main'); setEntryModal(null); setSidebarOpen(false) }}><span className="sidebar-icon">⌂</span><span><strong>Menu principal</strong><small>Lista e controle das notas</small></span></button>
           <div className="sidebar-section-label">Sistema</div>
-          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setDashboardOpen(true) }}><span className="sidebar-icon">▥</span><span><strong>Dashboard</strong><small>Resumo de notas</small></span></button>
-          <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setSupplierManagementOpen(true) }}><span className="sidebar-icon">▤</span><span><strong>Fornecedores</strong><small>Cadastro e consulta</small></span></button>
-          {isAdmin && <button className="sidebar-item" onClick={() => { setSidebarOpen(false); setUserManagementOpen(true) }}><span className="sidebar-icon">⚙</span><span><strong>Gestão de usuários</strong><small>Configuração de acesso</small></span></button>}
+          <button className="sidebar-item" onClick={() => { setActivePage('dashboard'); setSidebarOpen(false) }}><span className="sidebar-icon">▥</span><span><strong>Dashboard</strong><small>Resumo de notas</small></span></button>
+          <button className="sidebar-item" onClick={() => { setActivePage('suppliers'); setSidebarOpen(false) }}><span className="sidebar-icon">▤</span><span><strong>Fornecedores</strong><small>Cadastro e consulta</small></span></button>
+          {isAdmin && <button className="sidebar-item" onClick={() => { setActivePage('users'); setSidebarOpen(false) }}><span className="sidebar-icon">⚙</span><span><strong>Gestão de usuários</strong><small>Configuração de acesso</small></span></button>}}
           <div className="sidebar-footer"><div className="sidebar-user"><strong>{username}</strong><small>{isAdmin ? 'Administrador' : 'Usuário'}</small></div><button className="sidebar-signout" onClick={() => { setSidebarOpen(false); void handleSignOut() }}>Sair</button></div>
         </aside>
       </header>
 
-      <main className="content">
+      {activePage === 'main' && <main className="content">
         <section className="hero-grid">
           <div className="scanner-panel">
             <div className="section-heading">
@@ -1116,7 +1112,11 @@ export default function App() {
             />
           )}
         </section>
-      </main>
+      </main>}
+
+      {activePage === 'dashboard' && <DashboardModal notes={notes} onClose={() => setActivePage('main')} />}
+      {activePage === 'suppliers' && <SupplierManagement suppliers={supplierRecords} onSave={handleSupplierSave} onDelete={handleSupplierDelete} onClose={() => setActivePage('main')} />}
+      {activePage === 'users' && isAdmin && session && <UserManagement onClose={() => setActivePage('main')} currentUserId={session.user.id} />}
 
       {dashboardOpen && (
         <DashboardModal notes={notes} onClose={() => setDashboardOpen(false)} />
