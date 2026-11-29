@@ -3128,3 +3128,21 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 .table-wrap tbody tr:last-child td:last-child {
   border-bottom-right-radius: 13px;
 }
+
+/* Navegação lateral */
+.topbar { justify-content:flex-start !important; }
+.top-actions { margin-left:0 !important; }
+.sidebar-trigger { margin-right:8px; }
+.sidebar-overlay { position:fixed; inset:0; z-index:500; background:rgba(2,8,20,.55); backdrop-filter:blur(3px); }
+.app-sidebar { position:fixed; top:0; bottom:0; left:0; z-index:510; width:min(320px,88vw); padding:18px 14px; background:#071a2c; border-right:1px solid #244866; box-shadow:20px 0 50px rgba(0,0,0,.3); transform:translateX(-105%); transition:transform .22s ease; display:flex; flex-direction:column; gap:5px; }
+.app-sidebar.open { transform:translateX(0); }
+.sidebar-header { display:flex; align-items:center; justify-content:space-between; padding:4px 5px 18px; margin-bottom:8px; border-bottom:1px solid #183751; color:#e7f2ff; }
+.sidebar-header strong { display:block; font-size:16px; } .sidebar-header small { display:block; margin-top:3px; color:#8ca9c3; font-size:11px; }
+.sidebar-section-label { padding:16px 10px 5px; color:#6e92b0; font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.1em; }
+.sidebar-item { display:flex; align-items:center; gap:11px; width:100%; padding:10px; border:1px solid transparent; border-radius:11px; background:transparent; color:#d9e9f7; text-align:left; }
+.sidebar-item:hover { background:#102b44; border-color:#244a69; }
+.sidebar-item span:last-child { min-width:0; } .sidebar-item strong { display:block; font-size:12px; } .sidebar-item small { display:block; margin-top:3px; color:#8baac4; font-size:10px; }
+.sidebar-icon { display:grid; place-items:center; width:34px; height:34px; flex:0 0 34px; border-radius:10px; background:#102b44; color:#58c6ff; font-size:16px; }
+.sidebar-footer { margin-top:auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 5px 4px; border-top:1px solid #183751; }
+.sidebar-user strong { display:block; color:#e7f2ff; font-size:12px; } .sidebar-user small { display:block; color:#8baac4; font-size:10px; margin-top:3px; }
+.sidebar-signout { border:1px solid #6b3542; border-radius:9px; background:#2b1722; color:#ffb7c2; padding:8px 12px; font-size:11px; font-weight:800; }
