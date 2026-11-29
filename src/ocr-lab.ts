@@ -172,18 +172,30 @@ function parseNFeXml(xmlText: string) {
 }
 
 async function processPdf(file: File) {
-  setStatus('Lendo texto incorporado no PDF…')
+  setStatus('Lendo texto e posições dos elementos no PDF…')
   const data = new Uint8Array(await file.arrayBuffer())
   const pdf = await pdfjsLib.getDocument({ data }).promise
-  let text = ''
   const pageCount = Math.min(pdf.numPages, 5)
+  let pageLines: string[] = []
+  let rawText = ''
   for (let i = 1; i <= pageCount; i++) {
     const page = await pdf.getPage(i)
     const content = await page.getTextContent()
-    text += content.items.map(item => 'str' in item ? item.str : '').join(' ') + '\n'
+    const items = content.items.filter(item => 'str' in item && item.str.trim()) as Array<any>
+    rawText += items.map(item => item.str).join(' ') + '\\n'
+    // Group text by visual Y position and order each row left-to-right.
+    const rows: Array<{ y: number; items: Array<{x:number; text:string}> }> = []
+    for (const item of items) {
+      const transform = item.transform as number[]
+      const x = transform[4], y = transform[5]
+      let row = rows.find(r => Math.abs(r.y-y) <= 3)
+      if (!row) { row = { y, items: [] }; rows.push(row) }
+      row.items.push({ x, text: item.str })
+    }
+    pageLines.push(...rows.sort((a,b)=>b.y-a.y).map(row=>row.items.sort((a,b)=>a.x-b.x).map(v=>v.text).join(' | ')))
   }
-  if (text.replace(/\s/g, '').length > 80) {
-    parseDocumentText(text, `Texto extraído de PDF (${pageCount} página(s) analisada(s)).`)
+  if (rawText.replace(/\\s/g, '').length > 80) {
+    parseDanfeCoordinateText(pageLines, rawText, `PDF digital analisado com texto e coordenadas (${pageCount} página(s)).`)
     return
   }
   setStatus('PDF sem texto útil. Iniciando OCR das páginas…', 'warning')
@@ -193,7 +205,7 @@ async function processPdf(file: File) {
     for (let i = 1; i <= pageCount; i++) {
       setStatus(`OCR do PDF: página ${i} de ${pageCount}…`, 'warning')
       const page = await pdf.getPage(i)
-      const viewport = page.getViewport({ scale: 1.8 })
+      const viewport = page.getViewport({ scale: 2.5 })
       const canvas = document.createElement('canvas')
       canvas.width = Math.ceil(viewport.width)
       canvas.height = Math.ceil(viewport.height)
@@ -201,13 +213,38 @@ async function processPdf(file: File) {
       if (!ctx) continue
       await page.render({ canvas, canvasContext: ctx, viewport } as any).promise
       const result = await worker.recognize(canvas)
-      ocrText += result.data.text + '\n'
+      ocrText += result.data.text + '\\n'
       canvas.width = 0; canvas.height = 0
     }
     parseDocumentText(ocrText, `OCR aplicado em ${pageCount} página(s) do PDF.`)
   } finally {
     await worker.terminate()
   }
+}
+
+function parseDanfeCoordinateText(lines: string[], rawText: string, sourceMessage: string) {
+  const joined = lines.join('\\n')
+  const key = (joined.match(/\\b\\d{44}\\b/) || rawText.match(/\\b\\d{44}\\b/))?.[0] || ''
+  const cnpj = (joined.match(/\\b\\d{2}\\.\\d{3}\\.\\d{3}\\/\\d{4}-\\d{2}\\b/) || joined.match(/\\b\\d{14}\\b/))?.[0] || ''
+  const number = (joined.match(/(?:N[º°.]?\\s*|NÚMERO\\s*|NUMERO\\s*)\\s*([0-9]{1,12})/i) || joined.match(/(?:NF-e|DANFE)[^\\n]*?([0-9]{6,12})/i))?.[1] || ''
+  const date = (joined.match(/(?:DATA DA EMISSÃO|DATA DE EMISSÃO|EMISSÃO)\\s*[:|]?\\s*(\\d{2}\\/\\d{2}\\/\\d{4})/i) || joined.match(/\\b(\\d{2}\\/\\d{2}\\/\\d{4})\\b/))?.[1] || ''
+  const value = (joined.match(/(?:VALOR TOTAL DA NOTA|VALOR TOTAL|TOTAL DA NOTA)\\s*[:|]?\\s*(?:R\\$\\s*)?([0-9.]+,[0-9]{2})/i) || joined.match(/\\b([0-9.]+,[0-9]{2})\\b/))?.[1] || ''
+  const nature = (lines.find(line => /NATUREZA DA OPERAÇÃO/i.test(line)) || '').split(/[|]/).slice(1).join(' ').trim()
+  const issuerLineIndex = lines.findIndex(line => /IDENTIFICAÇÃO DO EMITENTE|EMITENTE/i.test(line))
+  let company = ''
+  if (issuerLineIndex >= 0) {
+    const candidates = lines.slice(issuerLineIndex, issuerLineIndex+5).filter(line => !/IDENTIFICAÇÃO DO EMITENTE|CNPJ|INSCRIÇÃO|ENDEREÇO|CEP/i.test(line))
+    company = candidates.map(line=>line.replace(/[|]/g,' ').trim()).find(line=>line.length>=3) || ''
+  }
+  setField('chave', key)
+  setField('cnpj', cnpj.replace(/\\D/g,''))
+  setField('numero', number)
+  setField('razao', company)
+  setField('valor', value)
+  setField('emissao', date)
+  setField('natureza', nature)
+  const count = Object.values(fields).filter(v=>v.trim()).length
+  setStatus(`${sourceMessage} ${count} campo(s) identificado(s); revise os dados.`, count ? 'success' : 'warning')
 }
 
 async function processImage(file: File) {
