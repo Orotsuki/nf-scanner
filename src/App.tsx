@@ -142,9 +142,6 @@ export default function App() {
   const [syncStatus, setSyncStatus] = useState<SyncStatus>(isSupabaseConfigured ? 'connecting' : 'local')
   const [supplierMap, setSupplierMap] = useState<Record<string, string>>({})
   const [supplierRecords, setSupplierRecords] = useState<Array<{ id: string; cnpj: string; nome: string }>>([])
-  const [userManagementOpen, setUserManagementOpen] = useState(false)
-  const [dashboardOpen, setDashboardOpen] = useState(false)
-  const [supplierManagementOpen, setSupplierManagementOpen] = useState(false)
   const [selectedNoteIds, setSelectedNoteIds] = useState<Set<string>>(new Set())
   const [selectionMenuOpen, setSelectionMenuOpen] = useState(false)
   const lastSelectedNoteId = useRef<string | null>(null)
@@ -783,10 +780,8 @@ export default function App() {
   return (
     <div className="app-shell dark-theme">
       <header className="topbar">
-        <div className="top-actions">
-          {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
-        </div>
         <div className="brand">
+          {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
           <img
             className="brand-logo"
             src={import.meta.env.BASE_URL + 'icons/nf-scanner-icon.svg'}
@@ -1118,24 +1113,8 @@ export default function App() {
       {activePage === 'suppliers' && <SupplierManagement suppliers={supplierRecords} onSave={handleSupplierSave} onDelete={handleSupplierDelete} onClose={() => setActivePage('main')} />}
       {activePage === 'users' && isAdmin && session && <UserManagement onClose={() => setActivePage('main')} currentUserId={session.user.id} />}
 
-      {dashboardOpen && (
-        <DashboardModal notes={notes} onClose={() => setDashboardOpen(false)} />
-      )}
-
-      {supplierManagementOpen && (
-        <SupplierManagement
-          suppliers={supplierRecords}
-          onSave={handleSupplierSave}
-          onDelete={handleSupplierDelete}
-          onClose={() => setSupplierManagementOpen(false)}
-        />
-      )}
-
       {toast && <div className={`toast ${toast.type}`}>{toast.text}</div>}
 
-      {userManagementOpen && isAdmin && (
-        <UserManagement onClose={() => setUserManagementOpen(false)} currentUserId={session.user.id} />
-      )}
     </div>
   )
 }
