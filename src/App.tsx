@@ -34,15 +34,6 @@ import {
 
 type SyncStatus = 'local' | 'connecting' | 'online' | 'offline'
 
-function isDesktopDevice(): boolean {
-  if (typeof window === 'undefined') return false
-
-  return (
-    window.matchMedia('(min-width: 981px)').matches &&
-    window.matchMedia('(pointer: fine)').matches
-  )
-}
-
 function xmlEscape(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
 }
