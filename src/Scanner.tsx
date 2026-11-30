@@ -173,7 +173,7 @@ export default function Scanner({ enabled, onDetected, scanTrigger = 0 }: Props)
 
     window.setTimeout(() => {
       if (lastResultRef.current === key) lastResultRef.current = ''
-    }, 1200)
+    }, 4000)
   }
 
   const stopNativeDetector = () => {
