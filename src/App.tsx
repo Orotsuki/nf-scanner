@@ -860,7 +860,6 @@ export default function App() {
               {entryModal === 'scanner' && (
                 <Scanner enabled={true} onDetected={(raw) => {
                   void addNoteFromRaw(raw)
-                  setEntryModal(null)
                 }} />
               )}
 
@@ -1113,7 +1112,13 @@ export default function App() {
       {activePage === 'suppliers' && <SupplierManagement suppliers={supplierRecords} onSave={handleSupplierSave} onDelete={handleSupplierDelete} onClose={() => setActivePage('main')} />}
       {activePage === 'users' && isAdmin && session && <UserManagement onClose={() => setActivePage('main')} currentUserId={session.user.id} />}
 
-      {toast && <div className={`toast ${toast.type}`}>{toast.text}</div>}
+      {toast && <div className={`toast ${toast.type}`} role="status" aria-live="polite">
+        <span className="toast-icon" aria-hidden="true">{toast.type === 'success' ? '✓' : toast.type === 'warning' ? '!' : '×'}</span>
+        <div className="toast-content">
+          <strong>{toast.type === 'success' ? 'NF cadastrada' : toast.type === 'warning' ? 'Atenção' : 'Falha na leitura'}</strong>
+          <span>{toast.text}</span>
+        </div>
+      </div>}
 
     </div>
   )
