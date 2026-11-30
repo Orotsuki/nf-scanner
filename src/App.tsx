@@ -198,8 +198,18 @@ export default function App() {
 
     let cancelled = false
     let unsubscribe: () => void = () => undefined
+    let pollTimer: ReturnType<typeof setInterval> | null = null
+    let refreshInFlight = false
+    let refreshQueued = false
+    let refreshDebounce: ReturnType<typeof setTimeout> | null = null
 
     const refreshFromCloud = async () => {
+      if (refreshInFlight) {
+        refreshQueued = true
+        return
+      }
+      refreshInFlight = true
+
       try {
         const [cloudNotes, suppliers] = await Promise.all([
           fetchCloudNotes(),
@@ -221,7 +231,23 @@ export default function App() {
         setSyncStatus('online')
       } catch {
         if (!cancelled) setSyncStatus('offline')
+      } finally {
+        refreshInFlight = false
+        if (refreshQueued && !cancelled) {
+          refreshQueued = false
+          void refreshFromCloud()
+        }
       }
+    }
+
+    const requestRefresh = () => {
+      if (refreshDebounce) clearTimeout(refreshDebounce)
+      refreshDebounce = setTimeout(() => void refreshFromCloud(), 250)
+    }
+
+    const refreshHandler = () => requestRefresh()
+    const visibilityHandler = () => {
+      if (document.visibilityState === 'visible') requestRefresh()
     }
 
     const hydrate = async () => {
@@ -237,23 +263,43 @@ export default function App() {
           note.syncPending ? { ...note, syncPending: false } : note,
         ))
 
+        // Start Realtime before the initial cloud fetch so changes during hydration are not missed.
+        unsubscribe = subscribeToCloudChanges(
+          session.user.id,
+          requestRefresh,
+          (status) => {
+            if (cancelled) return
+            if (status === 'SUBSCRIBED') {
+              setSyncStatus('online')
+              requestRefresh()
+            } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+              setSyncStatus('offline')
+            }
+          },
+        )
+
         await refreshFromCloud()
 
         if (cancelled) return
 
-        unsubscribe = subscribeToCloudChanges(session.user.id, () => {
-          void refreshFromCloud()
-        })
-
-        const refreshHandler = () => {
-          void refreshFromCloud()
-        }
         window.addEventListener('nf-scanner-refresh', refreshHandler)
+        window.addEventListener('focus', refreshHandler)
+        document.addEventListener('visibilitychange', visibilityHandler)
+
+        // Safety fallback: if Realtime disconnects or a change event is missed,
+        // other devices are still reflected without manual refresh.
+        pollTimer = setInterval(() => {
+          if (document.visibilityState === 'visible') void refreshFromCloud()
+        }, 15000)
 
         const previousUnsubscribe = unsubscribe
         unsubscribe = () => {
           previousUnsubscribe()
           window.removeEventListener('nf-scanner-refresh', refreshHandler)
+          window.removeEventListener('focus', refreshHandler)
+          document.removeEventListener('visibilitychange', visibilityHandler)
+          if (pollTimer) clearInterval(pollTimer)
+          if (refreshDebounce) clearTimeout(refreshDebounce)
         }
       } catch {
         if (!cancelled) {
@@ -271,6 +317,8 @@ export default function App() {
     return () => {
       cancelled = true
       unsubscribe()
+      if (pollTimer) clearInterval(pollTimer)
+      if (refreshDebounce) clearTimeout(refreshDebounce)
     }
   }, [session?.user.id])
 
