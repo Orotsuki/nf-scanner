@@ -203,6 +203,7 @@ export async function mergeLocalNotesIntoCloud(localNotes: NotaFiscal[]): Promis
 export function subscribeToCloudChanges(
   userId: string,
   callback: () => void,
+  onStatus?: (status: string) => void,
 ): () => void {
   if (!supabase || !isSupabaseConfigured) return () => undefined
 
@@ -215,6 +216,7 @@ export function subscribeToCloudChanges(
         event: '*',
         schema: 'public',
         table: 'notas_fiscais',
+        filter: `user_id=eq.${userId}`,
       },
       callback,
     )
@@ -224,16 +226,18 @@ export function subscribeToCloudChanges(
         event: '*',
         schema: 'public',
         table: 'fornecedores',
+        filter: `user_id=eq.${userId}`,
       },
       callback,
     )
-    .subscribe()
+    .subscribe((status) => {
+      onStatus?.(status)
+    })
 
   return () => {
     void supabaseClient.removeChannel(channel)
   }
 }
-
 
 export async function updateCloudNotesDataEnvio(ids: string[], dataEnvio: string | null): Promise<void> {
   if (!ids.length) return
