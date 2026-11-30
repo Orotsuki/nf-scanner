@@ -3170,3 +3170,72 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 .topbar .brand .brand-logo { order:1; flex:0 0 auto; }
 .topbar .brand > div { order:2; }
 .topbar .brand .sync-badge { order:3; }
+
+
+/* Mobile: tabela permanece com largura real e rolagem horizontal por toque. */
+@media (max-width: 720px) {
+  .list-panel { overflow: visible !important; }
+  .table-wrap {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-x: contain;
+  }
+  .table-wrap table {
+    width: max-content !important;
+    min-width: 1050px !important;
+    table-layout: auto !important;
+  }
+  .table-wrap th, .table-wrap td {
+    min-width: 90px !important;
+    white-space: nowrap !important;
+  }
+  .table-wrap th:nth-child(1), .table-wrap td:nth-child(1) { min-width: 44px !important; width: 44px !important; }
+  .table-wrap th:nth-child(2), .table-wrap td:nth-child(2) { min-width: 95px !important; }
+  .table-wrap th:nth-child(3), .table-wrap td:nth-child(3) { min-width: 125px !important; }
+  .table-wrap th:nth-child(4), .table-wrap td:nth-child(4) { min-width: 180px !important; }
+  .table-wrap th:nth-child(5), .table-wrap td:nth-child(5) { min-width: 115px !important; }
+  .table-wrap th:nth-child(6), .table-wrap td:nth-child(6) { min-width: 145px !important; }
+  .table-wrap th:nth-child(7), .table-wrap td:nth-child(7) { min-width: 145px !important; }
+  .table-wrap th:nth-child(8), .table-wrap td:nth-child(8) { min-width: 170px !important; }
+  .table-wrap th:nth-child(9), .table-wrap td:nth-child(9) { min-width: 300px !important; }
+}
+
+
+/* Toasts de feedback mais destacados, especialmente durante leitura contínua da câmera. */
+.toast {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  max-width: min(440px, calc(100vw - 28px));
+  padding: 14px 18px !important;
+  border-radius: 16px !important;
+  border: 1px solid currentColor;
+  box-shadow: 0 14px 36px rgba(0,0,0,.36);
+  font-size: 14px;
+  line-height: 1.4;
+  animation: toast-pop .18s ease-out;
+  z-index: 9999 !important;
+}
+.toast-icon {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 20px;
+  font-weight: 900;
+  background: rgba(255,255,255,.12);
+}
+.toast-content { display: flex; flex-direction: column; gap: 3px; }
+.toast-content strong { font-size: 14px; font-weight: 800; }
+.toast-content span { font-size: 13px; }
+@keyframes toast-pop { from { transform: translateY(8px); opacity: .3; } to { transform: translateY(0); opacity: 1; } }
+@media (max-width: 720px) {
+  .toast { left: 12px !important; right: 12px !important; bottom: 18px !important; width: auto; }
+}
