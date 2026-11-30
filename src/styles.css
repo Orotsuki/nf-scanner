@@ -3239,3 +3239,37 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 @media (max-width: 720px) {
   .toast { left: 12px !important; right: 12px !important; bottom: 18px !important; width: auto; }
 }
+
+
+/* Correção mobile: cabeçalho da tabela não deve ficar sobreposto ao corpo.
+   A tabela rola horizontalmente dentro do próprio contêiner. */
+@media (max-width: 760px) {
+  .table-wrap {
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
+    border-radius: 14px !important;
+    isolation: auto !important;
+  }
+  .table-wrap table {
+    width: max-content !important;
+    min-width: 1050px !important;
+    table-layout: auto !important;
+  }
+  .table-wrap thead,
+  .table-wrap thead tr,
+  .table-wrap thead th,
+  .dark-theme .table-wrap thead th {
+    position: static !important;
+    top: auto !important;
+    z-index: auto !important;
+    transform: none !important;
+  }
+  .table-wrap thead th {
+    display: table-cell !important;
+    white-space: nowrap !important;
+    height: auto !important;
+    vertical-align: middle !important;
+  }
+}
