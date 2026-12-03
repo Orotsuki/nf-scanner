@@ -386,7 +386,7 @@ export default function App() {
 
   async function importNFeXml(file: File): Promise<void> {
     if (!file.name.toLowerCase().endsWith('.xml')) {
-      setToast({ type: 'error', text: 'Selecione um arquivo XML de NF-e.' })
+      setToast({ type: 'error', text: 'Selecione um arquivo XML de NF-e ou NFS-e.' })
       return
     }
 
@@ -398,22 +398,59 @@ export default function App() {
         return
       }
 
-      const getText = (parent: Element | Document, localName: string): string => {
-        const element = Array.from(parent.getElementsByTagName('*')).find((item) => item.localName === localName)
-        return element?.textContent?.trim() || ''
+      const elements = Array.from(xmlDoc.getElementsByTagName('*'))
+      const findElement = (parent: Element | Document, localName: string): Element | undefined =>
+        Array.from(parent.getElementsByTagName('*')).find((item) => item.localName === localName)
+      const getText = (parent: Element | Document, localName: string): string =>
+        findElement(parent, localName)?.textContent?.trim() || ''
+
+      // NFS-e do Padrão Nacional: a chave fica no Id de infNFSe, após o prefixo "NFS".
+      const infNFSe = elements.find((element) => element.localName === 'infNFSe')
+      if (infNFSe) {
+        const key = (infNFSe.getAttribute('Id') || '').replace(/^NFS/i, '')
+        if (!/^\d{50}$/.test(key)) {
+          setToast({ type: 'error', text: 'O XML foi identificado como NFS-e, mas não contém uma chave de 50 dígitos válida no Id de infNFSe.' })
+          return
+        }
+
+        const emit = findElement(infNFSe, 'emit')
+        const values = findElement(infNFSe, 'valores')
+        const number = getText(infNFSe, 'nNFSe')
+        const cnpj = getText(emit || infNFSe, 'CNPJ').replace(/\D/g, '')
+        const company = getText(emit || infNFSe, 'xNome')
+        const amountText = getText(values || infNFSe, 'vLiq') || getText(values || infNFSe, 'vTotNF')
+        const amount = amountText ? Number(amountText.replace(',', '.')) : null
+        const issueDate = getText(infNFSe, 'dhProc') || getText(infNFSe, 'dhEmi')
+
+        if (!number || cnpj.length !== 14 || !company) {
+          setToast({ type: 'error', text: 'Não foi possível identificar número, CNPJ e razão social do prestador no XML da NFS-e.' })
+          return
+        }
+
+        await addNoteFromRaw(key, {
+          numeroNF: number,
+          cnpjEmitente: cnpj,
+          fornecedor: company,
+          valor: amount !== null && Number.isFinite(amount) ? amount : null,
+          naturezaOperacao: 'Serviço',
+          dataEmissao: issueDate,
+        })
+        return
       }
-      const infNFe = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'infNFe')
+
+      // NF-e de produtos: mantém a extração original.
+      const infNFe = elements.find((element) => element.localName === 'infNFe')
       const keyFromId = infNFe?.getAttribute('Id')?.replace(/^NFe/i, '') || ''
       const keyFromProtocol = getText(xmlDoc, 'chNFe')
       const key = keyFromProtocol || keyFromId
       if (!/^\d{44}$/.test(key)) {
-        setToast({ type: 'error', text: 'Não foi encontrada uma chave de acesso válida de 44 dígitos no XML.' })
+        setToast({ type: 'error', text: 'Não foi encontrada uma chave válida de NF-e (44 dígitos) ou NFS-e (50 dígitos) no XML.' })
         return
       }
 
-      const ide = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ide')
-      const emit = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'emit')
-      const total = Array.from(xmlDoc.getElementsByTagName('*')).find((element) => element.localName === 'ICMSTot')
+      const ide = findElement(xmlDoc, 'ide')
+      const emit = findElement(xmlDoc, 'emit')
+      const total = findElement(xmlDoc, 'ICMSTot')
       const number = getText(ide || xmlDoc, 'nNF')
       const cnpj = getText(emit || xmlDoc, 'CNPJ').replace(/\D/g, '')
       const company = getText(emit || xmlDoc, 'xNome')
@@ -434,7 +471,6 @@ export default function App() {
       setToast({ type: 'error', text: 'Não foi possível ler o arquivo XML.' })
     }
   }
-
   const addNoteFromRaw = useCallback(async (raw: string, xmlData?: { numeroNF?: string; cnpjEmitente?: string; fornecedor?: string; valor?: number | null; naturezaOperacao?: string; dataEmissao?: string }) => {
     const parsed = parseNFe(raw)
 
@@ -1837,6 +1873,7 @@ function EditableNoteRow({
           onChange={(event) => void onSave({ ...note, naturezaOperacao: event.target.value })}
         >
           <option>Venda</option>
+          <option>Serviço</option>
           <option>Retorno de conserto</option>
         </select>
       </td>
