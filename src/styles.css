@@ -271,6 +271,31 @@ h2 { font-size: 19px; }
 .search-wrap { display: flex; align-items: center; gap: 8px; min-width: min(380px, 100%); color: #64748b; }
 .search-wrap span { margin-left: 10px; font-size: 18px; }
 .search-wrap input { padding-left: 2px; }
+.list-search-actions .search-wrap { position: relative; }
+.search-clear-btn {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0 8px 0 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #8293a5;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: .78;
+}
+.search-clear-btn:hover {
+  background: rgba(130, 147, 165, .14);
+  color: #c3d2e2;
+  opacity: 1;
+}
+.dark-theme .search-clear-btn { color: #8da6bd; }
+.dark-theme .search-clear-btn:hover { background: rgba(141, 166, 189, .15); color: #e5f2ff; }
 .table-wrap { overflow: visible; border: 1px solid var(--line); border-radius: 14px; }
 .table-wrap tbody td { padding-top: 5px; padding-bottom: 5px; }
 .table-wrap tbody .editable-cell-input, .table-wrap tbody .editable-cell-select { height: 32px; }
