@@ -3298,3 +3298,59 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
     vertical-align: middle !important;
   }
 }
+
+
+/* Keep the clear-search control inside the search field itself */
+.dark-theme .list-search-actions .search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: min(380px, 100%);
+  height: 42px;
+  padding: 0 34px 0 10px;
+  border: 1px solid #294b6d;
+  border-radius: 11px;
+  background: #07182a;
+  box-sizing: border-box;
+}
+.dark-theme .list-search-actions .search-wrap:focus-within {
+  border-color: #1591ff;
+  box-shadow: 0 0 0 3px rgba(21,145,255,.16);
+  background: #0a1e33;
+}
+.dark-theme .list-search-actions .search-wrap input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.dark-theme .list-search-actions .search-wrap input:focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+.dark-theme .list-search-actions .search-wrap .search-clear-btn {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 22px;
+}
+@media (max-width: 700px) {
+  .dark-theme .list-search-actions .search-wrap {
+    min-width: 0;
+    width: 100%;
+  }
+}
