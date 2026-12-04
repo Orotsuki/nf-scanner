@@ -1071,6 +1071,17 @@ export default function App() {
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Pesquisar NF, CNPJ, fornecedor ou chave"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    className="search-clear-btn"
+                    onClick={() => setSearch('')}
+                    aria-label="Limpar pesquisa"
+                    title="Limpar pesquisa"
+                  >
+                    ×
+                  </button>
+                )}
               </div>
               <button
                 type="button"
