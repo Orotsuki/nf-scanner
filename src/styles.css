@@ -3354,3 +3354,23 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
     width: 100%;
   }
 }
+
+
+/* Remove the inner rectangular input border; the wrapper owns the outline */
+.dark-theme .list-search-actions .search-wrap input,
+.dark-theme .list-search-actions .search-wrap input:focus {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.dark-theme .list-search-actions .search-wrap {
+  border: 1px solid #294b6d !important;
+  border-radius: 11px !important;
+  overflow: hidden;
+}
+.dark-theme .list-search-actions .search-wrap:focus-within {
+  border-color: #1591ff !important;
+  box-shadow: 0 0 0 3px rgba(21,145,255,.16) !important;
+}
