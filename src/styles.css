@@ -3502,3 +3502,98 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
 }
 .dark-theme .pagination-btn:disabled { opacity: .35; }
 .dark-theme .pagination-ellipsis { color: #7893ad; }
+
+
+/* Paginação compacta em uma única faixa horizontal */
+.dark-theme .notes-pagination {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) auto minmax(260px, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  margin-top: 10px;
+  padding: 7px 14px;
+  box-sizing: border-box;
+}
+.dark-theme .pagination-topline {
+  display: contents;
+}
+.dark-theme .pagination-summary {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  font-size: 12px;
+}
+.dark-theme .pagination-controls {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+  width: auto;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+.dark-theme .pagination-size-control {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.dark-theme .pagination-size-control select {
+  height: 32px;
+  margin-left: 6px;
+}
+.dark-theme .pagination-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 8px;
+}
+.dark-theme .pagination-nav {
+  min-width: 36px;
+  height: 36px;
+}
+.dark-theme .pagination-ellipsis {
+  height: 36px;
+}
+@media (max-width: 900px) {
+  .dark-theme .notes-pagination {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+    min-height: 0;
+  }
+  .dark-theme .pagination-summary {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .dark-theme .pagination-size-control {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .dark-theme .pagination-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 620px) {
+  .dark-theme .notes-pagination {
+    padding: 8px;
+    gap: 8px;
+  }
+  .dark-theme .pagination-size-control {
+    font-size: 10px;
+  }
+  .dark-theme .pagination-summary {
+    font-size: 10px;
+  }
+  .dark-theme .pagination-controls {
+    gap: 4px;
+  }
+  .dark-theme .pagination-btn,
+  .dark-theme .pagination-nav {
+    min-width: 30px;
+    height: 30px;
+    padding: 0 7px;
+  }
+}
