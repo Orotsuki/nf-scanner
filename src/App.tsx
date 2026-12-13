@@ -149,6 +149,7 @@ export default function App() {
   const [recentNoteId, setRecentNoteId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [notesPage, setNotesPage] = useState(1)
+  const [notesPageSize, setNotesPageSize] = useState(40)
   const selectionMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -651,8 +652,7 @@ export default function App() {
     })
   }, [notes, search])
 
-  const NOTES_PER_PAGE = 100
-  const notesTotalPages = Math.max(1, Math.ceil(filteredNotes.length / NOTES_PER_PAGE))
+  const notesTotalPages = Math.max(1, Math.ceil(filteredNotes.length / notesPageSize))
 
   useEffect(() => {
     setNotesPage(1)
@@ -665,9 +665,9 @@ export default function App() {
   }, [notesPage, notesTotalPages])
 
   const paginatedNotes = useMemo(() => {
-    const start = (notesPage - 1) * NOTES_PER_PAGE
-    return filteredNotes.slice(start, start + NOTES_PER_PAGE)
-  }, [filteredNotes, notesPage])
+    const start = (notesPage - 1) * notesPageSize
+    return filteredNotes.slice(start, start + notesPageSize)
+  }, [filteredNotes, notesPage, notesPageSize])
 
   function toggleNoteSelection(id: string, shiftKey = false): void {
     setSelectedNoteIds((current) => {
@@ -1196,8 +1196,9 @@ export default function App() {
               currentPage={notesPage}
               totalPages={notesTotalPages}
               totalItems={filteredNotes.length}
-              pageSize={NOTES_PER_PAGE}
+              pageSize={notesPageSize}
               onPageChange={setNotesPage}
+              onPageSizeChange={(size) => { setNotesPageSize(size); setNotesPage(1) }}
             />
           )}
         </section>
@@ -1225,14 +1226,16 @@ function NotesPagination({
   totalItems,
   pageSize,
   onPageChange,
+  onPageSizeChange,
 }: {
   currentPage: number
   totalPages: number
   totalItems: number
   pageSize: number
   onPageChange: (page: number) => void
+  onPageSizeChange: (size: number) => void
 }) {
-  const startItem = (currentPage - 1) * pageSize + 1
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * pageSize + 1
   const endItem = Math.min(currentPage * pageSize, totalItems)
 
   const pages: Array<number | 'ellipsis'> = []
@@ -1261,8 +1264,20 @@ function NotesPagination({
 
   return (
     <div className="notes-pagination">
-      <div className="pagination-summary">
-        Exibindo <strong>{startItem}</strong>–<strong>{endItem}</strong> de <strong>{totalItems}</strong> NF{totalItems === 1 ? '' : 's'}
+      <div className="pagination-topline">
+        <div className="pagination-summary">
+          Mostrando de <strong>{startItem}</strong> a <strong>{endItem}</strong> de <strong>{totalItems}</strong> registro(s)
+        </div>
+        <label className="pagination-size-control">
+          <span className="sr-only">Quantidade de registros por página</span>
+          <select
+            value={pageSize}
+            onChange={(event) => onPageSizeChange(Number(event.target.value))}
+            aria-label="Quantidade de registros por página"
+          >
+            {[20, 40, 80, 100, 200].map((size) => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>
       </div>
 
       <div className="pagination-controls" aria-label="Paginação das notas fiscais">
@@ -1270,9 +1285,10 @@ function NotesPagination({
           type="button"
           className="pagination-btn pagination-nav"
           disabled={currentPage === 1}
+          aria-label="Página anterior"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         >
-          « Anterior
+          ‹
         </button>
 
         {pages.map((page, index) =>
@@ -1294,9 +1310,10 @@ function NotesPagination({
           type="button"
           className="pagination-btn pagination-nav"
           disabled={currentPage === totalPages}
+          aria-label="Próxima página"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
         >
-          Próxima »
+          ›
         </button>
       </div>
     </div>
