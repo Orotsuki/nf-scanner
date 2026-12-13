@@ -149,7 +149,22 @@ export default function App() {
   const [recentNoteId, setRecentNoteId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
   const [notesPage, setNotesPage] = useState(1)
-  const [notesPageSize, setNotesPageSize] = useState(40)
+  const [notesPageSize, setNotesPageSize] = useState(() => {
+    try {
+      const saved = Number(window.localStorage.getItem('nf-scanner-notes-page-size'))
+      return [20, 40, 80, 100, 200].includes(saved) ? saved : 40
+    } catch {
+      return 40
+    }
+  })
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('nf-scanner-notes-page-size', String(notesPageSize))
+    } catch {
+      // A preferência continua funcionando durante a sessão, mesmo se o armazenamento estiver indisponível.
+    }
+  }, [notesPageSize])
   const selectionMenuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
