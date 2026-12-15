@@ -423,9 +423,9 @@ export default function App() {
       // NFS-e do Padrão Nacional: a chave fica no Id de infNFSe, após o prefixo "NFS".
       const infNFSe = elements.find((element) => element.localName === 'infNFSe')
       if (infNFSe) {
-        const key = (infNFSe.getAttribute('Id') || '').replace(/^NFS/i, '')
-        if (!/^\d{50}$/.test(key)) {
-          setToast({ type: 'error', text: 'O XML foi identificado como NFS-e, mas não contém uma chave de 50 dígitos válida no Id de infNFSe.' })
+        const key = (infNFSe.getAttribute('Id') || '').replace(/^NFS/i, '').toUpperCase()
+        if (!/^\d{23}[0-9A-Z]{27}$/.test(key)) {
+          setToast({ type: 'error', text: 'O XML foi identificado como NFS-e, mas não contém uma chave alfanumérica de 50 posições válida no Id de infNFSe.' })
           return
         }
 
