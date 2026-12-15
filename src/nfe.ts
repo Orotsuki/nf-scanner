@@ -8,7 +8,7 @@ export function extractAccessKey(raw: string): string | null {
   const decoded = decodeURIComponentSafely(raw).toUpperCase()
 
   // NFS-e padrão nacional: 50 posições.
-  const nfseMatch = decoded.match(/[0-9]{9}[0-9A-Z]{14}[0-9]{27}/)
+  const nfseMatch = decoded.match(/[0-9]{9}[0-9]{14}[0-9A-Z]{27}/)
   if (nfseMatch?.[0]) return nfseMatch[0]
 
   // NF-e/NFC-e: 44 dígitos.
@@ -47,19 +47,13 @@ export function validateNFeKey(chave: string): { valid: boolean; reason?: string
 
 function validateNFSeKey(chave: string): { valid: boolean; reason?: string } {
   if (!/^[0-9A-Z]{50}$/.test(chave)) {
-    return { valid: false, reason: 'A chave da NFS-e deve conter 50 posições.' }
+    return { valid: false, reason: 'A chave da NFS-e deve conter 50 posições alfanuméricas.' }
   }
 
-  if (!/^\d{9}[0-9A-Z]{14}\d{27}$/.test(chave)) {
+  // No padrão nacional, os 23 primeiros caracteres são numéricos e o trecho final
+  // de 27 posições pode conter letras. Não aplicar módulo 11 decimal nesse trecho.
+  if (!/^\d{23}[0-9A-Z]{27}$/.test(chave)) {
     return { valid: false, reason: 'Formato da chave da NFS-e inválido.' }
-  }
-
-  const body = chave.slice(0, 49)
-  const expected = modulo11(body)
-  const actual = Number(chave[49])
-
-  if (expected !== actual) {
-    return { valid: false, reason: `Dígito verificador da NFS-e inválido. Esperado ${expected}, recebido ${actual}.` }
   }
 
   return { valid: true }
