@@ -29,9 +29,11 @@ export function validateNFeKey(chave: string): { valid: boolean; reason?: string
     return { valid: false, reason: 'A chave deve conter exatamente 44 dígitos.' }
   }
 
+  // A estrutura de chave de 44 dígitos é compartilhada por diferentes documentos
+  // fiscais eletrônicos. Não restringir o modelo a 55 (NF-e); validar o DV.
   const model = chave.slice(20, 22)
-  if (model !== '55') {
-    return { valid: false, reason: `Modelo ${model}. Esta versão está configurada para NF-e modelo 55.` }
+  if (!/^\d{2}$/.test(model)) {
+    return { valid: false, reason: 'Código de modelo fiscal inválido na chave.' }
   }
 
   const body = chave.slice(0, 43)
@@ -108,7 +110,7 @@ export function parseNFe(raw: string): ParsedNFe | null {
 
 export function explainNFeError(raw: string): string {
   const chave = extractAccessKey(raw)
-  if (!chave) return 'Não foi encontrada uma chave de NF-e (44 dígitos) ou NFS-e (50 posições).'
+  if (!chave) return 'Não foi encontrada uma chave fiscal de 44 dígitos ou uma chave de NFS-e de 50 posições.'
 
   const validation = chave.length === 50
     ? validateNFSeKey(chave)
