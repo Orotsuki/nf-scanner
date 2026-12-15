@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrowserMultiFormatReader } from '@zxing/browser'
 import { BarcodeFormat, DecodeHintType } from '@zxing/library'
+import { extractAccessKey } from './nfe'
 
 type Props = {
   enabled: boolean
@@ -121,23 +122,7 @@ async function createNativeDetector(): Promise<NativeDetector | null> {
   }
 }
 
-function extractAccessKey(raw: string): string | null {
-  try {
-    const decoded = decodeURIComponent(raw).toUpperCase()
-    const nfseMatch = decoded.match(/[0-9]{9}[0-9A-Z]{14}[0-9]{27}/)
-    if (nfseMatch?.[0]) return nfseMatch[0]
 
-    const nfeMatch = decoded.match(/\d{44}/)
-    return nfeMatch?.[0] ?? null
-  } catch {
-    const text = raw.toUpperCase()
-    const nfseMatch = text.match(/[0-9]{9}[0-9A-Z]{14}[0-9]{27}/)
-    if (nfseMatch?.[0]) return nfseMatch[0]
-
-    const nfeMatch = text.match(/\d{44}/)
-    return nfeMatch?.[0] ?? null
-  }
-}
 
 export default function Scanner({ enabled, onDetected, scanTrigger = 0 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
