@@ -17,11 +17,11 @@ export function extractAccessKey(raw: string): string | null {
   }
 
   // NFS-e Nacional: chave pública composta por exatamente 50 dígitos numéricos.
-  const nfseMatch = decoded.match(/\d{50}/)
+  const nfseMatch = decoded.match(/[0-9]{23}[0-9A-Z]{27}/)
   if (nfseMatch?.[0]) return nfseMatch[0]
 
   // Identificador interno do XML: prefixo "NFS" seguido da chave pública.
-  const internalNfseMatch = decoded.match(/NFS(\d{50})/)
+  const internalNfseMatch = decoded.match(/NFS([0-9]{23}[0-9A-Z]{27})/)
   if (internalNfseMatch?.[1]) return internalNfseMatch[1]
 
   // NF-e/NFC-e e outros documentos com chave de 44 dígitos.
@@ -61,13 +61,8 @@ export function validateNFeKey(chave: string): { valid: boolean; reason?: string
 }
 
 function validateNFSeKey(chave: string): { valid: boolean; reason?: string } {
-  if (!/^[0-9A-Z]{50}$/.test(chave)) {
+  if (!/^[0-9]{23}[0-9A-Z]{27}$/.test(chave)) {
     return { valid: false, reason: 'A chave da NFS-e deve conter 50 posições alfanuméricas.' }
-  }
-
-  // A chave pública nacional da NFS-e possui 50 dígitos numéricos.
-  if (!/^\d{50}$/.test(chave)) {
-    return { valid: false, reason: 'Formato da chave da NFS-e inválido: são esperados 50 dígitos.' }
   }
 
   return { valid: true }
