@@ -877,7 +877,9 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell dark-theme">
+    <div className="app-shell dark-theme christmas-theme">
+      <div className="christmas-garland" aria-hidden="true"><span>✦</span><span>●</span><span>✦</span><span>●</span><span>✦</span><span>●</span><span>✦</span></div>
+      <div className="christmas-greeting" role="note"><span className="christmas-tree" aria-hidden="true">🎄</span><span><strong>Boas festas!</strong><small>Que seu fim de ano seja tranquilo e produtivo.</small></span><span className="christmas-star" aria-hidden="true">✧</span></div>
       <header className="topbar">
         <div className="brand">
           {session && <button className="icon-btn menu-trigger sidebar-trigger" type="button" onClick={() => setSidebarOpen(true)} aria-label="Abrir navegação" title="Menu"><span /><span /><span /></button>}
