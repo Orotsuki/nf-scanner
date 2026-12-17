@@ -3597,3 +3597,64 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
     padding: 0 7px;
   }
 }
+
+
+/* Decoração sazonal de Natal — isolada na classe christmas-theme. */
+.christmas-theme {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(22, 101, 52, .13), transparent 28%),
+    radial-gradient(ellipse at 92% 0%, rgba(153, 27, 27, .12), transparent 30%);
+}
+.christmas-garland {
+  height: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, #166534 0 12px, #991b1b 12px 24px, #c49a45 24px 30px);
+  box-shadow: 0 2px 12px rgba(220, 180, 80, .18);
+}
+.christmas-garland span {
+  position: relative;
+  top: -1px;
+  color: #f5d98b;
+  font-size: 10px;
+  text-shadow: 0 0 8px rgba(255, 226, 145, .8);
+}
+.christmas-greeting {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 14px;
+  color: #e8f3eb;
+  background: linear-gradient(90deg, rgba(20, 68, 48, .92), rgba(20, 43, 57, .96) 48%, rgba(92, 34, 39, .9));
+  border-bottom: 1px solid rgba(213, 180, 105, .3);
+  text-align: center;
+}
+.christmas-greeting strong {
+  display: block;
+  color: #f2d995;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+.christmas-greeting small {
+  display: block;
+  margin-top: 1px;
+  color: #c5d5ce;
+  font-size: 10px;
+}
+.christmas-tree { font-size: 19px; line-height: 1; }
+.christmas-star { color: #e9ce83; font-size: 20px; }
+.christmas-theme .topbar {
+  border-bottom: 1px solid rgba(190, 155, 80, .24);
+}
+.christmas-theme .brand-mark {
+  box-shadow: 0 0 0 1px rgba(215, 184, 112, .24), 0 0 18px rgba(22, 101, 52, .18);
+}
+@media (max-width: 720px) {
+  .christmas-greeting { min-height: 40px; gap: 8px; }
+  .christmas-greeting small { font-size: 9px; }
+}
