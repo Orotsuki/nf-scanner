@@ -3695,3 +3695,24 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+
+/* Menu de ações das NFs renderizado fora da tabela para não ser cortado pelas linhas/rolagem. */
+.row-actions-popover {
+  position: fixed;
+  z-index: 10000;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid #315675;
+  border-radius: 9px;
+  background: #0b2034;
+  box-shadow: 0 12px 30px rgba(0,0,0,.48);
+}
+
+/* Botão de exclusão em lote mais compacto. */
+.bulk-delete-btn {
+  width: 32px;
+  min-width: 32px;
+  flex: 0 0 32px;
+  height: 36px;
+}
