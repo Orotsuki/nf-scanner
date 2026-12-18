@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Session } from '@supabase/supabase-js'
 import Scanner from './Scanner'
 import { explainNFeError, parseNFe } from './nfe'
@@ -1856,8 +1857,31 @@ function EditableNoteRow({
   const [fornecedor, setFornecedor] = useState(note.fornecedor)
   const [editing, setEditing] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 })
+  const rowMenuRef = useRef<HTMLDivElement>(null)
+  const popoverRef = useRef<HTMLDivElement>(null)
   const [valor, setValor] = useState(note.valor == null ? '' : formatMoney(note.valor))
   const [natureza, setNatureza] = useState(note.naturezaOperacao ?? '')
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const close = (event: PointerEvent) => {
+      const target = event.target as Node
+      if (!rowMenuRef.current?.contains(target) && !popoverRef.current?.contains(target)) setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', close, true)
+    return () => document.removeEventListener('pointerdown', close, true)
+  }, [menuOpen])
+
+  function toggleRowMenu(button: HTMLButtonElement) {
+    if (menuOpen) {
+      setMenuOpen(false)
+      return
+    }
+    const rect = button.getBoundingClientRect()
+    setMenuPosition({ top: rect.bottom + 5, right: Math.max(8, window.innerWidth - rect.right) })
+    setMenuOpen(true)
+  }
 
   useEffect(() => {
     setFornecedor(note.fornecedor)
@@ -1951,14 +1975,17 @@ function EditableNoteRow({
       </td>
       <td><code>{note.chaveAcesso}</code></td>
       <td className="row-actions-cell">
-        <div className="row-actions-menu">
-          <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" onClick={() => setMenuOpen((value) => !value)}>···</button>
-          {menuOpen && <div className="row-actions-popover">
-            <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>
-            <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
-          </div>}
+        <div className="row-actions-menu" ref={rowMenuRef}>
+          <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" aria-expanded={menuOpen} onClick={(event) => toggleRowMenu(event.currentTarget)}>···</button>
           {editing && <button type="button" className="row-edit-done" onClick={() => setEditing(false)} title="Concluir edição">Concluir</button>}
         </div>
+        {menuOpen && createPortal(
+          <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
+            <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>
+            <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
+          </div>,
+          document.body,
+        )}
       </td>
     </tr>
   )
