@@ -716,6 +716,27 @@ export default function App() {
     window.setTimeout(() => setRefreshing(false), 850)
   }
 
+  async function deleteSingleNote(note: NotaFiscal): Promise<void> {
+    const confirmed = window.confirm('Excluir a NF ' + note.numeroNF + ' de ' + (note.fornecedor || note.cnpjEmitente) + '? Esta ação não pode ser desfeita.')
+    if (!confirmed) return
+    try {
+      const cnpj = note.cnpjEmitente.replace(/\D/g, '')
+      const nome = note.fornecedor.trim()
+      if (session && isSupabaseConfigured) {
+        if (nome && cnpj.length === 14) await upsertSupplier(cnpj, nome)
+        await deleteCloudNote(note.id)
+        const suppliers = await fetchSuppliers()
+        setSupplierRecords(suppliers)
+        setSupplierMap(toSupplierMap(suppliers))
+      }
+      setNotes((current) => current.filter((item) => item.id !== note.id))
+      setSelectedNoteIds((current) => { const next = new Set(current); next.delete(note.id); return next })
+      setToast({ type: 'success', text: 'NF ' + note.numeroNF + ' excluída.' })
+    } catch {
+      setSyncStatus('offline')
+      setToast({ type: 'error', text: 'Não foi possível excluir esta NF.' })
+    }
+  }
   async function deleteSelectedNotes(): Promise<void> {
     const ids = [...selectedNoteIds]
     if (!ids.length) return
@@ -1147,14 +1168,7 @@ export default function App() {
                     onClick={() => void deleteSelectedNotes()}
                     title="Excluir as NFs selecionadas"
                   >
-                    Excluir selecionadas
-                  </button>
-                  <button
-                    className="btn ghost"
-                    disabled={selectedNoteIds.size === 0}
-                    onClick={() => setSelectedNoteIds(new Set())}
-                  >
-                    Cancelar
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" /></svg>
                   </button>
                 </div>
               </div>
@@ -1182,6 +1196,7 @@ export default function App() {
                   <th>Data de envio</th>
                   <th>Natureza da operação</th>
                   <th>Chave de acesso</th>
+                  <th className="row-actions-head" aria-label="Ações"></th>
                 </tr>
               </thead>
               <tbody>
@@ -1193,6 +1208,7 @@ export default function App() {
                     selected={selectedNoteIds.has(note.id)}
                     onSelect={(shiftKey) => toggleNoteSelection(note.id, shiftKey)}
                     onSave={persistNote}
+                    onDelete={deleteSingleNote}
                   />
                 ))}
                 {!filteredNotes.length && (
@@ -1828,15 +1844,20 @@ function EditableNoteRow({
   selected,
   onSelect,
   onSave,
+  onDelete,
 }: {
   note: NotaFiscal
   recent: boolean
   selected: boolean
   onSelect: (shiftKey: boolean) => void
   onSave: (note: NotaFiscal) => Promise<void>
+  onDelete: (note: NotaFiscal) => Promise<void>
 }) {
   const [fornecedor, setFornecedor] = useState(note.fornecedor)
+  const [editing, setEditing] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const [valor, setValor] = useState(note.valor == null ? '' : formatMoney(note.valor))
+  const [natureza, setNatureza] = useState(note.naturezaOperacao ?? '')
 
   useEffect(() => {
     setFornecedor(note.fornecedor)
@@ -1845,6 +1866,9 @@ function EditableNoteRow({
   useEffect(() => {
     setValor(note.valor == null ? '' : formatMoney(note.valor))
   }, [note.valor])
+
+  useEffect(() => { setNatureza(note.naturezaOperacao ?? '') }, [note.naturezaOperacao])
+  const locked = !editing
 
   return (
     <tr className={recent ? 'new-note-row' : ''}>
@@ -1860,8 +1884,9 @@ function EditableNoteRow({
       <td>{note.cnpjEmitente}</td>
       <td>
         <input
-          className={`editable-cell-input ${fornecedor ? '' : 'pending'}`}
+          className={`editable-cell-input ${fornecedor ? '' : 'pending'} ${fornecedor && locked ? 'field-locked' : ''}`}
           value={fornecedor}
+          readOnly={Boolean(fornecedor) && locked}
           placeholder="Cadastrar fornecedor"
           aria-label={`Fornecedor da NF ${note.numeroNF}`}
           onChange={(event) => setFornecedor(event.target.value)}
@@ -1878,7 +1903,8 @@ function EditableNoteRow({
       </td>
       <td>
         <div className="amount-field"><span>R$</span><input
-          className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''}`}
+          className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''} ${valor.trim() && locked ? 'field-locked' : ''}`}
+          readOnly={Boolean(valor.trim()) && locked}
           inputMode="decimal"
           value={valor}
           placeholder="0,00"
@@ -1898,9 +1924,10 @@ function EditableNoteRow({
       <td className="date-cell">{formatDateTime(note.dataCadastro)}</td>
       <td>
         <input
-          className={`editable-cell-input control-date-input ${note.dataEnvio ? '' : 'pending'}`}
+          className={`editable-cell-input control-date-input ${note.dataEnvio ? '' : 'pending'} ${note.dataEnvio && locked ? 'field-locked' : ''}`}
           type="date"
           value={note.dataEnvio ?? ''}
+          disabled={Boolean(note.dataEnvio) && locked}
           aria-label={`Data de envio à controladoria da NF ${note.numeroNF}`}
           onChange={(event) => void onSave({
             ...note,
@@ -1910,17 +1937,29 @@ function EditableNoteRow({
       </td>
       <td>
         <select
-          className="editable-cell-input nature-select"
-          value={note.naturezaOperacao ?? 'Venda'}
+          className={`editable-cell-input nature-select ${natureza && locked ? 'field-locked' : 'pending'}`}
+          value={natureza}
+          disabled={Boolean(natureza) && locked}
           aria-label={`Natureza da operação da NF ${note.numeroNF}`}
-          onChange={(event) => void onSave({ ...note, naturezaOperacao: event.target.value })}
+          onChange={(event) => { setNatureza(event.target.value); void onSave({ ...note, naturezaOperacao: event.target.value }) }}
         >
+          <option value="">Selecionar natureza</option>
           <option>Venda</option>
           <option>Serviço</option>
           <option>Retorno de conserto</option>
         </select>
       </td>
       <td><code>{note.chaveAcesso}</code></td>
+      <td className="row-actions-cell">
+        <div className="row-actions-menu">
+          <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" onClick={() => setMenuOpen((value) => !value)}>···</button>
+          {menuOpen && <div className="row-actions-popover">
+            <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>
+            <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
+          </div>}
+          {editing && <button type="button" className="row-edit-done" onClick={() => setEditing(false)} title="Concluir edição">Concluir</button>}
+        </div>
+      </td>
     </tr>
   )
 }
