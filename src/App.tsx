@@ -1928,7 +1928,7 @@ function EditableNoteRow({
       </td>
       <td>
         {note.valor != null && !editing ? (
-          <span className="locked-cell-text">{formatMoney(note.valor)}</span>
+          <span className="locked-cell-text">R$ {formatMoney(note.valor)}</span>
         ) : (
           <div className="amount-field"><span>R$</span><input
             className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''}`}
@@ -1949,31 +1949,37 @@ function EditableNoteRow({
       </td>
       <td className="date-cell">{formatDateTime(note.dataCadastro)}</td>
       <td>
-        <input
-          className={`editable-cell-input control-date-input ${note.dataEnvio ? '' : 'pending'} ${note.dataEnvio && locked ? 'field-locked' : ''}`}
-          type="date"
-          value={note.dataEnvio ?? ''}
-          disabled={Boolean(note.dataEnvio) && locked}
-          aria-label={`Data de envio à controladoria da NF ${note.numeroNF}`}
-          onChange={(event) => void onSave({
-            ...note,
-            dataEnvio: event.target.value || null,
-          })}
-        />
+        {note.dataEnvio && !editing ? (
+          <span className="locked-cell-text">{new Date(note.dataEnvio + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+        ) : (
+          <input
+            className={`editable-cell-input control-date-input ${note.dataEnvio ? '' : 'pending'}`}
+            type="date"
+            value={note.dataEnvio ?? ''}
+            aria-label={`Data de envio à controladoria da NF ${note.numeroNF}`}
+            onChange={(event) => void onSave({
+              ...note,
+              dataEnvio: event.target.value || null,
+            })}
+          />
+        )}
       </td>
       <td>
-        <select
-          className={`editable-cell-input nature-select ${natureza && locked ? 'field-locked' : 'pending'}`}
-          value={natureza}
-          disabled={Boolean(natureza) && locked}
-          aria-label={`Natureza da operação da NF ${note.numeroNF}`}
-          onChange={(event) => { setNatureza(event.target.value); void onSave({ ...note, naturezaOperacao: event.target.value }) }}
-        >
-          <option value="">Selecionar natureza</option>
-          <option>Venda</option>
-          <option>Serviço</option>
-          <option>Retorno de conserto</option>
-        </select>
+        {natureza && !editing ? (
+          <span className="locked-cell-text">{natureza}</span>
+        ) : (
+          <select
+            className={`editable-cell-input nature-select ${natureza ? '' : 'pending'}`}
+            value={natureza}
+            aria-label={`Natureza da operação da NF ${note.numeroNF}`}
+            onChange={(event) => { setNatureza(event.target.value); void onSave({ ...note, naturezaOperacao: event.target.value }) }}
+          >
+            <option value="">Selecionar natureza</option>
+            <option>Venda</option>
+            <option>Serviço</option>
+            <option>Retorno de conserto</option>
+          </select>
+        )}
       </td>
       <td><code>{note.chaveAcesso}</code></td>
       <td className="row-actions-cell">
