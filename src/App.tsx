@@ -1860,6 +1860,7 @@ function EditableNoteRow({
   const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 })
   const rowMenuRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
+  const noteRowRef = useRef<HTMLTableRowElement>(null)
   const [valor, setValor] = useState(note.valor == null ? '' : formatMoney(note.valor))
   const [natureza, setNatureza] = useState(note.naturezaOperacao ?? '')
 
@@ -1904,8 +1905,19 @@ function EditableNoteRow({
     setEditing(false)
   }
 
+  useEffect(() => {
+    if (!editing) return
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (noteRowRef.current && !noteRowRef.current.contains(event.target as Node)) {
+        void finishEditing()
+      }
+    }
+    document.addEventListener('click', closeOnOutsideClick)
+    return () => document.removeEventListener('click', closeOnOutsideClick)
+  }, [editing, fornecedor, valor, natureza, note])
+
   return (
-    <tr className={recent ? 'new-note-row' : ''}>
+    <tr ref={noteRowRef} className={recent ? 'new-note-row' : ''}>
       <td className="check-cell">
         <input
           type="checkbox"
@@ -1918,7 +1930,7 @@ function EditableNoteRow({
       <td>{note.cnpjEmitente}</td>
       <td>
         {note.fornecedor && !editing ? (
-          <span className="locked-cell-text">{note.fornecedor}</span>
+          <span className="locked-cell-text" title="Dê dois cliques para editar" onDoubleClick={() => setEditing(true)}>{note.fornecedor}</span>
         ) : (
           <input
             className={`editable-cell-input ${fornecedor ? '' : 'pending'}`}
@@ -1938,7 +1950,7 @@ function EditableNoteRow({
       </td>
       <td>
         {note.valor != null && !editing ? (
-          <span className="locked-cell-text">R$ {formatMoney(note.valor)}</span>
+          <span className="locked-cell-text" title="Dê dois cliques para editar" onDoubleClick={() => setEditing(true)}>R$ {formatMoney(note.valor)}</span>
         ) : (
           <div className="amount-field"><span>R$</span><input
             className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''}`}
@@ -1960,7 +1972,7 @@ function EditableNoteRow({
       <td className="date-cell">{formatDateTime(note.dataCadastro)}</td>
       <td>
         {note.dataEnvio && !editing ? (
-          <span className="locked-cell-text">{new Date(note.dataEnvio + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
+          <span className="locked-cell-text" title="Dê dois cliques para editar" onDoubleClick={() => setEditing(true)}>{new Date(note.dataEnvio + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
         ) : (
           <input
             className={`editable-cell-input control-date-input ${note.dataEnvio ? '' : 'pending'}`}
@@ -1976,7 +1988,7 @@ function EditableNoteRow({
       </td>
       <td>
         {natureza && !editing ? (
-          <span className="locked-cell-text">{natureza}</span>
+          <span className="locked-cell-text" title="Dê dois cliques para editar" onDoubleClick={() => setEditing(true)}>{natureza}</span>
         ) : (
           <select
             className={`editable-cell-input nature-select ${natureza ? '' : 'pending'}`}
@@ -1998,9 +2010,6 @@ function EditableNoteRow({
         </div>
         {menuOpen && createPortal(
           <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
-            {editing
-              ? <button type="button" onClick={() => { setMenuOpen(false); void finishEditing() }}>Concluir edição</button>
-              : <button type="button" onClick={() => setEditing(true)}>Editar informações</button>}
             <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
           </div>,
           document.body,
