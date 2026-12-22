@@ -3727,3 +3727,7 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   overflow-wrap: anywhere;
   vertical-align: middle;
 }
+
+
+.locked-cell-text[title] { cursor: text; }
+.locked-cell-text[title]:hover { text-decoration: underline dotted rgba(160, 195, 225, .65); text-underline-offset: 3px; }
