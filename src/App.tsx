@@ -1893,6 +1893,17 @@ function EditableNoteRow({
 
   useEffect(() => { setNatureza(note.naturezaOperacao ?? '') }, [note.naturezaOperacao])
 
+  async function finishEditing() {
+    const updatedNote: NotaFiscal = {
+      ...note,
+      fornecedor: fornecedor.trim(),
+      valor: valor.trim() ? parseMoney(valor) : null,
+      naturezaOperacao: natureza,
+    }
+    await onSave(updatedNote)
+    setEditing(false)
+  }
+
   return (
     <tr className={recent ? 'new-note-row' : ''}>
       <td className="check-cell">
@@ -1984,7 +1995,7 @@ function EditableNoteRow({
       <td className="row-actions-cell">
         <div className="row-actions-menu" ref={rowMenuRef}>
           <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" aria-expanded={menuOpen} onClick={(event) => toggleRowMenu(event.currentTarget)}>···</button>
-          {editing && <button type="button" className="row-edit-done" onClick={() => setEditing(false)} title="Concluir edição">Concluir</button>}
+          {editing && <button type="button" className="row-edit-done" onClick={() => void finishEditing()} title="Salvar alterações e concluir edição">Concluir</button>}
         </div>
         {menuOpen && createPortal(
           <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
