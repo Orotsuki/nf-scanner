@@ -2011,14 +2011,11 @@ function EditableNoteRow({
       <td><code>{note.chaveAcesso}</code></td>
       <td className="row-actions-cell">
         <div className="row-actions-menu" ref={rowMenuRef}>
-          <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" aria-expanded={menuOpen} onClick={(event) => toggleRowMenu(event.currentTarget)}>···</button>
+          <button type="button" className="row-more-btn" aria-label={`Excluir NF ${note.numeroNF}`} title="Excluir NF" onClick={() => void onDelete(note)}>
+            <span aria-hidden="true">×</span>
+          </button>
         </div>
-        {menuOpen && createPortal(
-          <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
-            <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
-          </div>,
-          document.body,
-        )}
+
       </td>
     </tr>
   )
