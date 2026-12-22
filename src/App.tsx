@@ -1995,11 +1995,12 @@ function EditableNoteRow({
       <td className="row-actions-cell">
         <div className="row-actions-menu" ref={rowMenuRef}>
           <button type="button" className="row-more-btn" aria-label={`Ações da NF ${note.numeroNF}`} title="Mais opções" aria-expanded={menuOpen} onClick={(event) => toggleRowMenu(event.currentTarget)}>···</button>
-          {editing && <button type="button" className="row-edit-done" onClick={() => void finishEditing()} title="Salvar alterações e concluir edição">Concluir</button>}
         </div>
         {menuOpen && createPortal(
           <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
-            <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>
+            {editing
+              ? <button type="button" onClick={() => { setMenuOpen(false); void finishEditing() }}>Concluir edição</button>
+              : <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>}
             <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
           </div>,
           document.body,
