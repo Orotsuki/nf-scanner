@@ -2000,7 +2000,7 @@ function EditableNoteRow({
           <div ref={popoverRef} className="row-actions-popover" style={{ position: 'fixed', top: menuPosition.top, right: menuPosition.right, zIndex: 10000 }}>
             {editing
               ? <button type="button" onClick={() => { setMenuOpen(false); void finishEditing() }}>Concluir edição</button>
-              : <button type="button" onClick={() => { setEditing(true); setMenuOpen(false) }}>Editar informações</button>}
+              : <button type="button" onClick={() => setEditing(true)}>Editar informações</button>}
             <button type="button" className="row-delete-action" onClick={() => { setMenuOpen(false); void onDelete(note) }}>Excluir NF</button>
           </div>,
           document.body,
