@@ -3716,3 +3716,14 @@ th.check-cell, td.check-cell { width:42px; min-width:42px; padding-left:13px !im
   flex: 0 0 32px;
   height: 36px;
 }
+
+
+/* Dados já cadastrados são exibidos como texto, sem aparência de campo bloqueado. */
+.locked-cell-text {
+  display: inline-block;
+  max-width: 100%;
+  color: #d9e8f6;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
