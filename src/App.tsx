@@ -1884,10 +1884,7 @@ function EditableNoteRow({
     if (!editing) return
     const closeOnOutsideClick = (event: MouseEvent) => {
       const target = event.target as Node
-      if (
-        noteRowRef.current &&
-        !noteRowRef.current.contains(target) &&
-      ) {
+      if (noteRowRef.current && !noteRowRef.current.contains(target)) {
         void finishEditing()
       }
     }
