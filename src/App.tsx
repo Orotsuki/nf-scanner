@@ -1892,7 +1892,6 @@ function EditableNoteRow({
   }, [note.valor])
 
   useEffect(() => { setNatureza(note.naturezaOperacao ?? '') }, [note.naturezaOperacao])
-  const locked = !editing
 
   return (
     <tr className={recent ? 'new-note-row' : ''}>
