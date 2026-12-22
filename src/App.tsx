@@ -1907,43 +1907,45 @@ function EditableNoteRow({
       <td><strong>{note.numeroNF}</strong></td>
       <td>{note.cnpjEmitente}</td>
       <td>
-        <input
-          className={`editable-cell-input ${fornecedor ? '' : 'pending'} ${fornecedor && locked ? 'field-locked' : ''}`}
-          value={fornecedor}
-          readOnly={Boolean(fornecedor) && locked}
-          placeholder="Cadastrar fornecedor"
-          aria-label={`Fornecedor da NF ${note.numeroNF}`}
-          onChange={(event) => setFornecedor(event.target.value)}
-          onBlur={() => {
-            const trimmed = fornecedor.trim()
-            if (trimmed !== note.fornecedor) {
-              void onSave({ ...note, fornecedor: trimmed })
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-        />
+        {note.fornecedor && !editing ? (
+          <span className="locked-cell-text">{note.fornecedor}</span>
+        ) : (
+          <input
+            className={`editable-cell-input ${fornecedor ? '' : 'pending'}`}
+            value={fornecedor}
+            placeholder="Cadastrar fornecedor"
+            aria-label={`Fornecedor da NF ${note.numeroNF}`}
+            onChange={(event) => setFornecedor(event.target.value)}
+            onBlur={() => {
+              const trimmed = fornecedor.trim()
+              if (trimmed !== note.fornecedor) void onSave({ ...note, fornecedor: trimmed })
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            }}
+          />
+        )}
       </td>
       <td>
-        <div className="amount-field"><span>R$</span><input
-          className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''} ${valor.trim() && locked ? 'field-locked' : ''}`}
-          readOnly={Boolean(valor.trim()) && locked}
-          inputMode="decimal"
-          value={valor}
-          placeholder="0,00"
-          aria-label={`Valor da NF ${note.numeroNF}`}
-          onChange={(event) => setValor(event.target.value)}
-          onBlur={() => {
-            const parsedValue = parseMoney(valor)
-            if (parsedValue !== note.valor) {
-              void onSave({ ...note, valor: parsedValue })
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.currentTarget.blur()
-          }}
-        /></div>
+        {note.valor != null && !editing ? (
+          <span className="locked-cell-text">{formatMoney(note.valor)}</span>
+        ) : (
+          <div className="amount-field"><span>R$</span><input
+            className={`editable-cell-input amount-input ${valor.trim() === '' || !(parseMoney(valor)! > 0) ? 'pending' : ''}`}
+            inputMode="decimal"
+            value={valor}
+            placeholder="0,00"
+            aria-label={`Valor da NF ${note.numeroNF}`}
+            onChange={(event) => setValor(event.target.value)}
+            onBlur={() => {
+              const parsedValue = parseMoney(valor)
+              if (parsedValue !== note.valor) void onSave({ ...note, valor: parsedValue })
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur()
+            }}
+          /></div>
+        )}
       </td>
       <td className="date-cell">{formatDateTime(note.dataCadastro)}</td>
       <td>
