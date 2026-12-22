@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import type { Session } from '@supabase/supabase-js'
 import Scanner from './Scanner'
 import { explainNFeError, parseNFe } from './nfe'
@@ -1888,7 +1887,6 @@ function EditableNoteRow({
       if (
         noteRowRef.current &&
         !noteRowRef.current.contains(target) &&
-        !popoverRef.current?.contains(target)
       ) {
         void finishEditing()
       }
