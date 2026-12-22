@@ -1908,7 +1908,12 @@ function EditableNoteRow({
   useEffect(() => {
     if (!editing) return
     const closeOnOutsideClick = (event: MouseEvent) => {
-      if (noteRowRef.current && !noteRowRef.current.contains(event.target as Node)) {
+      const target = event.target as Node
+      if (
+        noteRowRef.current &&
+        !noteRowRef.current.contains(target) &&
+        !popoverRef.current?.contains(target)
+      ) {
         void finishEditing()
       }
     }
