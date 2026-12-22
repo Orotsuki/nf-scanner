@@ -1856,33 +1856,9 @@ function EditableNoteRow({
 }) {
   const [fornecedor, setFornecedor] = useState(note.fornecedor)
   const [editing, setEditing] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 })
-  const rowMenuRef = useRef<HTMLDivElement>(null)
-  const popoverRef = useRef<HTMLDivElement>(null)
   const noteRowRef = useRef<HTMLTableRowElement>(null)
   const [valor, setValor] = useState(note.valor == null ? '' : formatMoney(note.valor))
   const [natureza, setNatureza] = useState(note.naturezaOperacao ?? '')
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const close = (event: PointerEvent) => {
-      const target = event.target as Node
-      if (!rowMenuRef.current?.contains(target) && !popoverRef.current?.contains(target)) setMenuOpen(false)
-    }
-    document.addEventListener('pointerdown', close, true)
-    return () => document.removeEventListener('pointerdown', close, true)
-  }, [menuOpen])
-
-  function toggleRowMenu(button: HTMLButtonElement) {
-    if (menuOpen) {
-      setMenuOpen(false)
-      return
-    }
-    const rect = button.getBoundingClientRect()
-    setMenuPosition({ top: rect.bottom + 5, right: Math.max(8, window.innerWidth - rect.right) })
-    setMenuOpen(true)
-  }
 
   useEffect(() => {
     setFornecedor(note.fornecedor)
@@ -2010,7 +1986,7 @@ function EditableNoteRow({
       </td>
       <td><code>{note.chaveAcesso}</code></td>
       <td className="row-actions-cell">
-        <div className="row-actions-menu" ref={rowMenuRef}>
+        <div className="row-actions-menu">
           <button type="button" className="row-more-btn" aria-label={`Excluir NF ${note.numeroNF}`} title="Excluir NF" onClick={() => void onDelete(note)}>
             <span aria-hidden="true">×</span>
           </button>
